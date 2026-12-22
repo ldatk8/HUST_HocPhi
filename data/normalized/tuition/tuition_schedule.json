@@ -1,0 +1,339 @@
+{
+  "generatedAt": "2026-12-14T13:19:00.888620+00:00",
+  "decisions": [
+    {
+      "number": "10232/QĐ-ĐHBK",
+      "academicYear": "2025-2026",
+      "date": "2025-09-12",
+      "signer": "PGS.TS. Huỳnh Quyết Thắng",
+      "summary": "Quyết định về việc phê duyệt mức học phí các chương trình đào tạo đại học chính quy, đào tạo kỹ sư chuyên sâu, đào tạo thường xuyên và sau đại học đối với năm học 2025-2026. Học phí tính theo số Tín chỉ học phí (TCHP): chương trình chuẩn khoảng 28–35 triệu đồng/năm (đơn giá tham khảo 550.000–630.000 đồng/TCHP tùy ngành), ELITECH khoảng 35–45 triệu đồng/năm (CNTT Việt-Nhật HEDSPI 850.000 đồng/TCHP), các ngành đặc thù IT-E10 và EM-E14 mức 1.020.000 đồng/TCHP (~64–67 triệu đồng/năm), song bằng IPE/FL2 khoảng 51 triệu đồng/năm, liên kết quốc tế 26–30 triệu đồng/học kỳ.",
+      "sourceUrl": "https://www.scribd.com/document/919122210/Qd-Hoc-Phi-2025-2026-Final"
+    },
+    {
+      "number": "12006/QĐ-ĐHBK",
+      "academicYear": "2026-2027",
+      "date": "2026-10-05",
+      "signer": "GS.TS. Lê Anh Tuấn",
+      "summary": "Quyết định phê duyệt mức học phí các chương trình đào tạo đại học chính quy, đào tạo kỹ sư chuyên sâu, đào tạo thường xuyên và sau đại học đối với năm học 2026-2027 (Phụ lục I: mức học phí/TCHP; Phụ lục II: quy đổi TCHT sang TCHP). Chương trình chuẩn 620.000–700.000 đồng/TCHP (~28–40 triệu đồng/năm); ELITECH 680.000–1.020.000 đồng/TCHP (~35–50 triệu đồng/năm, riêng IT-E10 và Logistics 1.020.000 đồng/TCHP ~65–68 triệu đồng/năm); Tài năng 700.000 đồng/TCHP (~17–21 triệu đồng/học kỳ); PFIEV và IPE/FL2 750.000 đồng/TCHP (IPE cộng phí ghi danh đối tác 14 triệu/năm K69–K71, 13 triệu/năm K68 trở về trước); Hợp tác quốc tế 950.000–1.020.000 đồng/TCHP; Troy 26–34 triệu đồng/học kỳ (3 kỳ/năm).",
+      "sourceUrl": "https://storage.googleapis.com/hust-files/info-portal/files/DTDH_QDQC/Hocphi/2026-2027/12006_Q%C4%90-%C4%90HBK.pdf",
+      "ctsvUrl": "https://ctsv.hust.edu.vn/so-tay-sv/103/muc-hoc-phi-cac-chuong-trinh-dao-tao-nam-hoc-2026-2027"
+    }
+  ],
+  "tchpFormula": {
+    "description": "Quy đổi Tín chỉ học tập (TCHT) sang Tín chỉ học phí (TCHP) cho hệ đại học chính quy theo Phụ lục II QĐ 12006/QĐ-ĐHBK: giờ lý thuyết, bài tập, BTL quy đổi tính 15 tiết = 1,0 TCHP; giờ thí nghiệm/thực hành tính 15 tiết = 1,5 TCHP; các học phần đặc thù (thí nghiệm chuyên ngành, thực tập, đồ án, khóa luận, GDTC) tính theo hệ số nhân trên số TCHT.",
+    "theoryWeightPer15Periods": 1.0,
+    "exerciseWeightPer15Periods": 1.0,
+    "labPracticeWeightPer15Periods": 1.5,
+    "specialCourseMultipliers": {
+      "specializedLab": 3.0,
+      "internship": 2.0,
+      "graduationInternship": 2.5,
+      "courseProject": 2.0,
+      "graduationThesis": 2.5,
+      "physicalEducation": 1.5
+    },
+    "retakeAndSmallClassRules": {
+      "under20StudentsMultiplier": 1.5,
+      "under10StudentsMultiplier": 2.0,
+      "standardRetakeMultiplier": 1.0,
+      "summerTermMultiplier": 1.5,
+      "selfFundedForeignStudentMultiplier": 1.5,
+      "note": "Theo Mục I.5 Phụ lục I QĐ 12006/QĐ-ĐHBK: học lại, cải thiện điểm, ngoài khung CTĐT, ngành thứ 2/văn bằng 2 trong lớp thông thường tính bằng 1,0x mức học phí mục 1, 2, 3; học kỳ hè tính 1,5x (trừ một số học phần và CTĐT KSCS theo quyết định của Giám đốc ĐH); lớp tổ chức học lại ngoài kế hoạch theo đề nghị của sinh viên quy mô ít SV áp dụng hệ số 1,5 (10 đến <20 SV) hoặc hệ số 2,0 (<10 SV). CTĐT KSCS tính bằng mức CTĐT chuẩn tương ứng (riêng KSCS Kỹ thuật Ô tô số = Ô tô chuẩn, KSCS Thiết kế vi mạch = ĐTVT chuẩn, KSCS GenAI = IT-E10)."
+    }
+  },
+  "tierBracketsVnd": {
+    "2025-2026": {
+      "standard": {
+        "annualEstimateVnd": {
+          "min": 28000000,
+          "max": 35000000
+        },
+        "perTchpBracketsVnd": [
+          {
+            "perTchpVnd": 630000,
+            "programs": [
+              "Kỹ thuật Cơ điện tử",
+              "Kỹ thuật Điện tử - Viễn thông",
+              "Kỹ thuật Điều khiển - Tự động hóa",
+              "Khoa học máy tính",
+              "Kỹ thuật máy tính"
+            ]
+          },
+          {
+            "perTchpVnd": 600000,
+            "programs": [
+              "Toán tin",
+              "Hệ thống thông tin quản lý",
+              "Kỹ thuật y sinh",
+              "Kỹ thuật cơ khí",
+              "Kỹ thuật cơ khí động lực",
+              "Kỹ thuật ô tô",
+              "Kỹ thuật điện",
+              "Kỹ thuật thực phẩm",
+              "Kỹ thuật sinh học",
+              "Quản trị kinh doanh",
+              "Quản lý công nghiệp",
+              "Quản lý năng lượng",
+              "Tài chính – Ngân hàng",
+              "Kế toán",
+              "Ngôn ngữ Anh",
+              "Tiếng Trung Khoa học và Công nghệ"
+            ]
+          }
+        ],
+        "note": "Các chương trình chuẩn khác dao động khoảng 550.000 - 600.000 đồng/TCHP theo ngành."
+      },
+      "elitech": {
+        "annualEstimateVnd": {
+          "min": 35000000,
+          "max": 45000000
+        },
+        "hedspi_itE6PerTchpVnd": 850000,
+        "note": "Áp dụng cho các chương trình tiên tiến, chất lượng cao, tăng cường ngoại ngữ (trừ IT-E10 và EM-E14)."
+      },
+      "elitech_premium": {
+        "perTchpVnd": 1020000,
+        "annualEstimateVnd": {
+          "min": 64000000,
+          "max": 67000000
+        },
+        "programs": [
+          "Khoa học dữ liệu và Trí tuệ nhân tạo (IT-E10)",
+          "Logistics và Quản lý chuỗi cung ứng (EM-E14)"
+        ]
+      },
+      "talent": {
+        "annualEstimateVnd": {
+          "min": 35000000,
+          "max": 45000000
+        },
+        "semesterEstimateVnd": {
+          "min": 17000000,
+          "max": 21000000
+        }
+      },
+      "dual_degree_fl2": {
+        "annualEstimateVnd": {
+          "min": 51000000,
+          "max": 51000000
+        },
+        "note": "Chương trình Song bằng Tiếng Anh chuyên nghiệp quốc tế (IPE / FL2), đã bao gồm phí ghi danh."
+      },
+      "international": {
+        "semesterEstimateVnd": {
+          "min": 26000000,
+          "max": 30000000
+        },
+        "note": "Các chương trình hợp tác/liên kết đào tạo quốc tế (chương trình ĐH Troy gồm 3 học kỳ/năm, tổng ~90 triệu đồng/năm)."
+      },
+      "pfiev": {
+        "annualEstimateVnd": {
+          "min": 35000000,
+          "max": 45000000
+        },
+        "note": "Kỹ sư chất lượng cao Việt - Pháp (PFIEV), thu tương đương nhóm chương trình đặc biệt/ELITECH."
+      }
+    },
+    "2026-2027": {
+      "standard": {
+        "annualEstimateVnd": {
+          "min": 28000000,
+          "max": 40000000
+        },
+        "perTchpBracketsVnd": [
+          {
+            "perTchpVnd": 700000,
+            "programs": [
+              "KT Cơ điện tử",
+              "KT Điện tử - Viễn thông",
+              "KT Điều khiển - Tự động hóa",
+              "Khoa học máy tính",
+              "Kỹ thuật máy tính"
+            ]
+          },
+          {
+            "perTchpVnd": 680000,
+            "programs": [
+              "Toán tin",
+              "Hệ thống thông tin quản lý",
+              "Kỹ thuật y sinh",
+              "KT Cơ khí",
+              "KT Cơ khí động lực",
+              "KT Thực phẩm",
+              "KT Sinh học",
+              "KT Ô tô",
+              "KT Điện",
+              "Tài chính – Ngân hàng",
+              "Quản lý công nghiệp",
+              "Quản lý năng lượng",
+              "Quản trị kinh doanh",
+              "Kế toán",
+              "Ngôn ngữ Anh",
+              "Tiếng Trung KH&CN",
+              "Tiếng Hàn KH&CN"
+            ]
+          },
+          {
+            "perTchpVnd": 620000,
+            "programs": [
+              "KT Hóa học",
+              "Hóa học",
+              "KT In",
+              "KT Vật liệu",
+              "KT Vật liệu Polyme và Compozit",
+              "KT Vi điện tử và CN Nano",
+              "KT Hàng không",
+              "Vật lý kỹ thuật",
+              "KT Hạt nhân",
+              "KT Nhiệt",
+              "Vật lý y khoa",
+              "Công nghệ dệt - may",
+              "Kỹ thuật dệt",
+              "KT Môi trường",
+              "Quản lý tài nguyên và môi trường",
+              "Công nghệ giáo dục",
+              "Quản lý giáo dục",
+              "Tâm lý học CN&TC",
+              "Các chương trình đào tạo chuẩn khác"
+            ]
+          }
+        ]
+      },
+      "elitech": {
+        "annualEstimateVnd": {
+          "min": 35000000,
+          "max": 50000000
+        },
+        "llctGdtcGdqpanAndBasicEnglishPerTchpVnd": 750000,
+        "perTchpBracketsVnd": [
+          {
+            "perTchpVnd": 950000,
+            "programs": [
+              "Công nghệ thông tin: Việt-Nhật (IT-E6 / HEDSPI)"
+            ]
+          },
+          {
+            "perTchpVnd": 900000,
+            "programs": [
+              "Chương trình tiên tiến Kỹ thuật điều khiển và tự động hóa (EE-E8)",
+              "Global ICT (IT-E7)"
+            ]
+          },
+          {
+            "perTchpVnd": 850000,
+            "programs": [
+              "Chương trình tiên tiến KT Cơ điện tử (ME-E1)"
+            ]
+          },
+          {
+            "perTchpVnd": 800000,
+            "programs": [
+              "Công nghệ thông tin Việt-Pháp (IT-EP)",
+              "Các chương trình tiên tiến còn lại"
+            ]
+          },
+          {
+            "perTchpVnd": 680000,
+            "programs": [
+              "Chương trình tiên tiến: Kế toán (EM-E17)",
+              "Khoa học tính toán cho các hệ thống thông minh (MI-E22)"
+            ]
+          }
+        ]
+      },
+      "elitech_premium": {
+        "perTchpVnd": 1020000,
+        "llctGdtcGdqpanAndBasicEnglishPerTchpVnd": 750000,
+        "annualEstimateVnd": {
+          "min": 65000000,
+          "max": 68000000
+        },
+        "programs": [
+          "Chương trình tiên tiến: Khoa học dữ liệu và Trí tuệ nhân tạo (IT-E10)",
+          "Chương trình tiên tiến: Logistics và Quản lý chuỗi cung ứng (EM-E14)",
+          "Kỹ sư chuyên sâu Trí tuệ nhân tạo tạo sinh (GenAI)"
+        ]
+      },
+      "talent": {
+        "perTchpVnd": 700000,
+        "llctGdtcGdqpanAndBasicEnglishPerTchpVnd": 750000,
+        "semesterEstimateVnd": {
+          "min": 17000000,
+          "max": 21000000
+        },
+        "note": "Các học phần thuộc khối LLCT, GDTC, GDQP-AN, Tiếng Anh cơ bản/cơ sở định mức 750.000 đồng/TCHP; các học phần khác 700.000 đồng/TCHP."
+      },
+      "dual_degree_fl2": {
+        "perTchpVnd": 750000,
+        "llctGdtcGdqpanAndBasicEnglishPerTchpVnd": 750000,
+        "partnerRegistrationAndQaFeePerYearVnd": {
+          "K69_K70_K71": 14000000,
+          "K68_and_earlier": 13000000
+        },
+        "annualEstimateVnd": {
+          "min": 51000000,
+          "max": 55000000
+        },
+        "note": "Chương trình Tiếng Anh chuyên nghiệp quốc tế (IPE / FL2) đóng thêm phí ghi danh và kiểm định chất lượng của trường đối tác."
+      },
+      "international": {
+        "semesterEstimateVnd": {
+          "min": 24000000,
+          "max": 33000000
+        },
+        "llctGdtcGdqpanPerTchpVnd": 750000,
+        "jointProgramsPerTchpVnd": [
+          {
+            "perTchpVnd": 1000000,
+            "programs": [
+              "ME-GU",
+              "ME-NUT",
+              "IT-LTU",
+              "IT-VUW"
+            ]
+          },
+          {
+            "perTchpVnd": 950000,
+            "programs": [
+              "ME-LUH",
+              "ET-LUH",
+              "IT-GINP"
+            ]
+          },
+          {
+            "perTchpVnd": 1020000,
+            "programs": [
+              "EM-VUW",
+              "EM-NU (IEM)"
+            ]
+          }
+        ],
+        "foreignLanguagePerTchpVnd": {
+          "A1.1_A1.2_or_JP1": 725000,
+          "A2.1_A2.2_or_JP2": 855000,
+          "B1.1_B1.2_or_JP3_JP4": 965000,
+          "B2.1_B2.2_or_JP5": 1030000,
+          "advanced": 1085000
+        },
+        "troyPerSemesterVnd": {
+          "K71": 34000000,
+          "K70": 30000000,
+          "K69": 28600000,
+          "K68_and_earlier": 26000000,
+          "semestersPerYear": 3,
+          "oneTimePartnerRegistrationFeeVnd": 1700000
+        }
+      },
+      "pfiev": {
+        "perTchpVnd": 750000,
+        "llctGdtcGdqpanAndBasicEnglishPerTchpVnd": 750000,
+        "annualEstimateVnd": {
+          "min": 35000000,
+          "max": 50000000
+        },
+        "note": "Các chương trình Kỹ sư chất lượng cao Việt - Pháp (PFIEV): EE-EP, TE-EP và các chuyên ngành PFIEV."
+      }
+    }
+  },
+  "generalEdUnitPriceNonStandard2026Vnd": 750000
+}

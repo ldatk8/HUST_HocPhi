@@ -1,0 +1,32 @@
+# Dependencies & build outputs
+node_modules/
+webapp/node_modules/
+webapp/.next/
+webapp/out/
+webapp/build/
+*.tsbuildinfo
+.vercel/
+webapp/.vercel/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+
+# Raw & sensitive HUST data (DO NOT commit raw PDFs/student lists with PII)
+# Only data/normalized/ is tracked for the Next.js application
+data/chuong-trinh-dao-tao/
+data/hoc-bong-kkht/
+data/extracted/
+data/api/
+data/harvested/

@@ -1,0 +1,213 @@
+{
+  "generatedAt": "2026-12-13T15:40:07.082525+00:00",
+  "privacyNotice": "Dữ liệu chỉ gồm thống kê ẩn danh theo Trường/Ngành/Khóa/Loại học bổng. Không lưu trữ MSSV hay Họ tên cá nhân.",
+  "kkhtRules": {
+    "tiers": [
+      {
+        "tier": "A",
+        "label": "Xuất sắc",
+        "minGpa": 3.6,
+        "minDrl": 90,
+        "tuitionMultiplier": 1.5
+      },
+      {
+        "tier": "B",
+        "label": "Giỏi",
+        "minGpa": 3.2,
+        "minDrl": 80,
+        "tuitionMultiplier": 1.2
+      },
+      {
+        "tier": "C",
+        "label": "Khá",
+        "minGpa": 2.5,
+        "minDrl": 65,
+        "tuitionMultiplier": 1.0
+      }
+    ],
+    "generalConditions": [
+      "Không có học phần bị điểm F trong học kỳ xét học bổng",
+      "Đạt khối lượng tín chỉ học tập tối thiểu theo quy chế từng học kỳ",
+      "Không bị kỷ luật từ mức khiển trách trở lên trong kỳ xét",
+      "Xét cấp từ cao xuống thấp theo quỹ học bổng phân bổ từng Ngành/Khóa"
+    ],
+    "legalBasis": "Nghị định 66/2020/NĐ-CP và Quy định xét, cấp học bổng Khuyến khích học tập của Đại học Bách khoa Hà Nội",
+    "scholarshipFundRatioOfTuition": 0.08,
+    "fundAllocation": "8% tổng nguồn thu học phí của học kỳ làm căn cứ xét cấp, phân bổ theo từng Trường/Khoa, Ngành/Chương trình và Khóa đào tạo.",
+    "selectionOrder": "Xét theo từng Khóa - Ngành theo thứ tự ưu tiên từ cao xuống thấp (Loại A -> Loại B -> Loại C; xếp hạng theo GPA học kỳ giảm dần, nếu GPA bằng nhau xét tiếp ĐRL cao hơn) cho đến khi hết quỹ học bổng.",
+    "baseAmountFormula": "Mức học bổng Loại C (hệ số 1,0) bằng tổng học phí của các học phần có tính điểm GPA trong học kỳ xét học bổng; Loại B = 1,2x; Loại A = 1,5x.",
+    "minCreditsNote": "Đạt định mức tín chỉ tối thiểu trong học kỳ (thường >= 15 tín chỉ ở kỳ lấy điểm xét học bổng trừ HK1 năm nhất hoặc kỳ cuối tốt nghiệp; >= 8 tín chỉ ở kỳ cấp học bổng) và không học quá thời gian thiết kế chuẩn của CTĐT."
+  },
+  "terms": [
+    {
+      "term": "2026.1",
+      "label": "2026–2027 Kỳ I (2026.1)",
+      "dataKind": "recipient_stats",
+      "sourceFile": "hoc-bong-kkht/2026-2027_HK1_ds-cap-kkht-hoc-ky-20261.pdf",
+      "totalAwards": 1532,
+      "tierCounts": {
+        "A": 1189,
+        "B": 276,
+        "C": 67
+      },
+      "cohorts": [
+        "K67",
+        "K68",
+        "K69",
+        "K70"
+      ],
+      "bySchoolCounts": {
+        "fami": 38,
+        "fed": 22,
+        "scls": 273,
+        "seee": 319,
+        "sem": 94,
+        "sep": 52,
+        "sme": 363,
+        "smse": 151,
+        "sofl": 53,
+        "soict": 167
+      }
+    },
+    {
+      "term": "2025.1",
+      "label": "2025–2026 Kỳ I (2025.1)",
+      "dataKind": "recipient_stats",
+      "sourceFile": "hoc-bong-kkht/2025-2026_HK1_Danh_sach_cap_HBKKHT_2025_1_Dang_web.pdf",
+      "totalAwards": 1309,
+      "tierCounts": {
+        "A": 854,
+        "B": 343,
+        "C": 112
+      },
+      "cohorts": [
+        "K66",
+        "K67",
+        "K68",
+        "K69"
+      ],
+      "bySchoolCounts": {
+        "fami": 32,
+        "fed": 15,
+        "scls": 201,
+        "seee": 291,
+        "sem": 92,
+        "sep": 40,
+        "sme": 318,
+        "smse": 105,
+        "sofl": 39,
+        "soict": 176
+      }
+    },
+    {
+      "term": "2023.2",
+      "label": "2023–2024 Kỳ II (2023.2)",
+      "dataKind": "recipient_stats",
+      "sourceFile": "hoc-bong-kkht/2023-2024_HK2_DS_SV_duoc_HB_KKHT_2023_2.pdf",
+      "totalAwards": 1636,
+      "tierCounts": {
+        "A": 949,
+        "B": 501,
+        "C": 186
+      },
+      "cohorts": [
+        "K64",
+        "K65",
+        "K66",
+        "K67",
+        "K68"
+      ],
+      "bySchoolCounts": {
+        "fami": 46,
+        "fed": 10,
+        "scls": 241,
+        "seee": 363,
+        "sem": 103,
+        "sep": 40,
+        "sme": 444,
+        "smse": 109,
+        "sofl": 42,
+        "soict": 238
+      }
+    },
+    {
+      "term": "2020.2",
+      "label": "2020–2021 Kỳ II (2020.2)",
+      "dataKind": "official_cutoff_table",
+      "sourceFile": "hoc-bong-kkht/2020-2021_HK2_Diem_chuan_HB_HK2020_2_ABC.pdf",
+      "totalCutoffRows": 293,
+      "tierCounts": {
+        "A": 94,
+        "B": 120,
+        "C": 79
+      },
+      "cohorts": [
+        "K61",
+        "K62",
+        "K63",
+        "K64",
+        "K65"
+      ]
+    },
+    {
+      "term": "2020.1",
+      "label": "2020–2021 Kỳ I (2020.1)",
+      "dataKind": "official_cutoff_table",
+      "sourceFile": "hoc-bong-kkht/2020-2021_HK1_Diem_chuan_HB_HK2020_1.pdf",
+      "totalCutoffRows": 238,
+      "tierCounts": {
+        "A": 71,
+        "B": 108,
+        "C": 59
+      },
+      "cohorts": [
+        "K61",
+        "K62",
+        "K63",
+        "K64"
+      ]
+    }
+  ],
+  "unavailableTerms": [
+    {
+      "term": "2025.2",
+      "reportedTotal": 1888,
+      "reason": "SharePoint bật chế độ View-only, tắt quyền tải công khai"
+    },
+    {
+      "term": "2024.2",
+      "reportedTotal": 1777,
+      "reason": "SharePoint yêu cầu quyền truy cập nội bộ"
+    },
+    {
+      "term": "2024.1",
+      "reportedTotal": 1056,
+      "reason": "Link rút gọn không khả dụng công khai"
+    },
+    {
+      "term": "2023.1",
+      "reportedTotal": null,
+      "reason": "Không có bài công bố kết quả chính thức trên cổng công khai"
+    },
+    {
+      "term": "2022.2",
+      "reportedTotal": 1621,
+      "reason": "SharePoint bật chế độ View-only"
+    },
+    {
+      "term": "2022.1",
+      "reportedTotal": 1330,
+      "reason": "SharePoint yêu cầu quyền truy cập nội bộ"
+    },
+    {
+      "term": "2021.2",
+      "reportedTotal": 1646,
+      "reason": "SharePoint yêu cầu đăng nhập tài khoản HUST"
+    },
+    {
+      "term": "2021.1",
+      "reportedTotal": 1129,
+      "reason": "SharePoint bật chế độ View-only"
+    }
+  ]
+}

@@ -1,0 +1,103 @@
+@import "tailwindcss";
+
+:root {
+  --background: #f8fafc;
+  --foreground: #0f172a;
+  --surface: #ffffff;
+  --surface-muted: #f1f5f9;
+  --border-subtle: #e2e8f0;
+  --hust-crimson: #c8102e;
+  --hust-crimson-dark: #9e0b22;
+  --hust-crimson-soft: #fff1f2;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-hust: var(--hust-crimson);
+  --color-hust-dark: var(--hust-crimson-dark);
+  --font-sans: var(--font-be-vietnam), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-be-vietnam), ui-sans-serif, system-ui, sans-serif;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Responsive Data Table with @container adaptation (Modern Web Guidance) */
+.hust-table-wrapper {
+  overflow: auto;
+  max-inline-size: 100%;
+  container-type: inline-size;
+}
+
+.hust-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.hust-table thead {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 10;
+}
+
+@container (width < 640px) {
+  .hust-table-responsive,
+  .hust-table-responsive thead,
+  .hust-table-responsive tbody,
+  .hust-table-responsive tr,
+  .hust-table-responsive th,
+  .hust-table-responsive td {
+    display: block;
+  }
+
+  .hust-table-responsive thead {
+    display: none;
+  }
+
+  .hust-table-responsive tbody tr {
+    margin-block-end: 0.75rem;
+    border: 1px solid #e2e8f0;
+    border-radius: 0.75rem;
+    background: #ffffff;
+    padding: 0.35rem 0.25rem;
+    overflow: hidden;
+  }
+
+  .hust-table-responsive tbody td {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.25rem 0.75rem;
+    text-align: left !important;
+    padding: 0.35rem 0.75rem !important;
+  }
+
+  .hust-table-responsive tbody td[data-label]::before {
+    content: attr(data-label);
+    flex-shrink: 0;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #64748b;
+  }
+}
+
+/* Smooth accordion disclosure indicator */
+details > summary::-webkit-details-marker {
+  display: none;
+}
