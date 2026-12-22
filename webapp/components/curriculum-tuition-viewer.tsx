@@ -723,13 +723,167 @@ function CourseGroupTable({
   showSemesterBadge: boolean;
 }) {
   return (
-    <div
-      tabIndex={0}
-      role="region"
-      aria-label={`Danh sách học phần ${groupTitle}`}
-      className="hust-table-wrapper"
-    >
-      <table className="hust-table hust-table-responsive text-left text-xs sm:text-sm">
+    <div>
+      {/* Compact Mobile Card List (< 640px) */}
+      <ul
+        aria-label={`Danh sách học phần ${groupTitle}`}
+        className="divide-y divide-slate-100 sm:hidden"
+      >
+        {courses.map((course, idx) => {
+          const courseKey = getCourseKey(course);
+          const displayCode = course.courseId ?? "—";
+          const isSelected = selectedIds.has(courseKey);
+          const isMilitary = course.tchpRule === "military_education_package";
+          const isGeneralRate =
+            isDualRateProgram &&
+            course.unitPriceVnd > 0 &&
+            course.unitPriceVnd < curriculum.tuition.unitPricePerTchp2026Vnd;
+
+          return (
+            <li
+              key={`mob-${groupId}-${courseKey}-${idx}`}
+              onClick={() => toggleCourse(courseKey)}
+              className={`cursor-pointer px-3 py-2.5 transition-colors ${
+                isSelected ? "bg-rose-50/70" : "bg-white active:bg-slate-50"
+              }`}
+            >
+              {/* Row 1: Checkbox + Code + Name + Outline icon */}
+              <div className="flex items-start gap-2">
+                <input
+                  type="checkbox"
+                  checked={isSelected}
+                  onChange={() => toggleCourse(courseKey)}
+                  onClick={(e) => e.stopPropagation()}
+                  aria-label={`Chọn môn ${displayCode} ${course.nameVi}`}
+                  className="mt-0.5 h-4 w-4 shrink-0 rounded border-slate-300 text-[#c8102e] accent-[#c8102e]"
+                />
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-baseline gap-1.5 leading-snug">
+                    <span className="shrink-0 font-mono text-[11px] font-bold text-[#c8102e]">
+                      {displayCode}
+                    </span>
+                    <span className="text-[13px] font-semibold text-slate-900">
+                      {course.nameVi || course.courseId}
+                    </span>
+                  </div>
+                  {course.nameEn && course.nameEn !== course.nameVi && (
+                    <p className="truncate text-[11px] text-slate-500">
+                      {course.nameEn}
+                    </p>
+                  )}
+                </div>
+                {course.outlineUrl && (
+                  <a
+                    href={course.outlineUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={(e) => e.stopPropagation()}
+                    title={`Tải đề cương ${course.courseId}`}
+                    aria-label={`Mở đề cương học phần ${course.courseId}`}
+                    className="shrink-0 rounded-md border border-slate-200 bg-white p-1 text-slate-500 active:border-[#c8102e] active:text-[#c8102e]"
+                  >
+                    <ExternalLink className="h-3.5 w-3.5" />
+                  </a>
+                )}
+              </div>
+
+              {/* Row 2: Compact badges */}
+              <div className="mt-1.5 flex flex-wrap items-center gap-1 pl-6">
+                {showSemesterBadge && course.semester && (
+                  <span className="rounded bg-slate-900/6 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-slate-700">
+                    Kỳ {course.semester}
+                  </span>
+                )}
+                <span
+                  className={`rounded px-1.5 py-0.5 text-[10px] font-medium ${
+                    course.mandatory
+                      ? "bg-orange-50 text-orange-700 ring-1 ring-orange-200"
+                      : "bg-amber-50 text-amber-800 ring-1 ring-amber-200"
+                  }`}
+                >
+                  {course.mandatory ? "Bắt buộc" : "Tự chọn"}
+                </span>
+                {isGeneralRate && (
+                  <span className="rounded bg-sky-50 px-1.5 py-0.5 text-[10px] font-medium text-sky-700 ring-1 ring-sky-200">
+                    ĐC {formatVnd(course.unitPriceVnd)}
+                  </span>
+                )}
+                {isMilitary && (
+                  <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-slate-600">
+                    QP-AN trọn gói
+                  </span>
+                )}
+                {course.examWeight !== null && (
+                  <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-slate-600 tabular-nums">
+                    CK {Math.round(course.examWeight * 100)}%
+                  </span>
+                )}
+              </div>
+
+              {/* Row 3: Credits / TCHP / Tuition */}
+              <div className="mt-1.5 flex items-center justify-between gap-2 pl-6 text-[11px] tabular-nums">
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span className="font-semibold text-slate-800">
+                    {course.credits} TC
+                  </span>
+                  {course.creditInfo && (
+                    <span className="font-mono text-[10px] text-slate-500">
+                      {course.creditInfo}
+                    </span>
+                  )}
+                  <span
+                    className={`rounded px-1.5 py-0.5 text-[10px] font-bold ${
+                      course.tchp > course.credits
+                        ? "bg-amber-50 text-amber-800 ring-1 ring-amber-200"
+                        : "bg-slate-100 text-slate-700"
+                    }`}
+                  >
+                    {course.tchp} TCHP
+                  </span>
+                </div>
+
+                <div
+                  className="shrink-0 font-bold text-slate-900"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  {isMilitary ? (
+                    <span className="text-[11px] font-normal text-slate-500">
+                      Trọn gói
+                    </span>
+                  ) : curriculum.tuition.billingMode === "semester_flat" ? (
+                    <span className="text-[11px] font-normal text-slate-500">
+                      Theo kỳ
+                    </span>
+                  ) : (
+                    <TuitionFormulaTooltip
+                      align="right"
+                      payload={{
+                        kind: "course",
+                        course,
+                        majorUnitPriceVnd:
+                          curriculum.tuition.unitPricePerTchp2026Vnd,
+                      }}
+                    >
+                      <span className="text-[12px] text-[#c8102e] underline decoration-rose-200 decoration-dotted underline-offset-2">
+                        {formatVnd(course.estimatedTuitionVnd)}
+                      </span>
+                    </TuitionFormulaTooltip>
+                  )}
+                </div>
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+
+      {/* Desktop Table (>= 640px) */}
+      <div
+        tabIndex={0}
+        role="region"
+        aria-label={`Danh sách học phần ${groupTitle}`}
+        className="hust-table-wrapper hidden sm:block"
+      >
+        <table className="hust-table text-left text-xs sm:text-sm">
         <thead className="bg-slate-50 text-[11px] font-semibold uppercase tracking-wide text-slate-500">
           <tr>
             <th className="w-10 border-b border-slate-200 px-3 py-2.5 text-center">
@@ -921,6 +1075,7 @@ function CourseGroupTable({
           })}
         </tbody>
       </table>
+      </div>
     </div>
   );
 }
