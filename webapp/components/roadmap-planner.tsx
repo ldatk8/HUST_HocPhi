@@ -39,6 +39,7 @@ import {
   type RoadmapStatus,
   type RoadmapUserData,
 } from "@/lib/calculators/roadmap";
+import { CourseDetailModal, type CourseModalBasicInfo } from "@/components/course-detail-modal";
 import type { CourseRoadmapMeta } from "@/lib/data/hust-data";
 import { formatVnd } from "@/lib/formatters";
 import type { ProgramCurriculum } from "@/types/hust";
@@ -84,6 +85,7 @@ export function RoadmapPlanner({
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [detailId, setDetailId] = useState<string | null>(null);
+  const [apiCourseDetail, setApiCourseDetail] = useState<CourseModalBasicInfo | null>(null);
 
   const [formSem, setFormSem] = useState<string>("");
   const [formStatus, setFormStatus] = useState<RoadmapStatus>(0);
@@ -1133,6 +1135,28 @@ export function RoadmapPlanner({
             )}
 
             <div className="mt-6 flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 pt-4">
+              {detailNode.courseId && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    const target = detailNode;
+                    setDetailId(null);
+                    setApiCourseDetail({
+                      courseId: target.courseId!,
+                      nameVi: target.name,
+                      nameEn: target.nameEn,
+                      credits: target.credits,
+                      creditInfo: target.creditInfo,
+                      tchp: target.tchp,
+                      outlineUrl: target.outlineUrl,
+                    });
+                  }}
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#c8102e] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#9e0b22]"
+                >
+                  <BookOpen className="h-3.5 w-3.5" />
+                  <span>Mô tả chi tiết &amp; Giáo trình (HUST)</span>
+                </button>
+              )}
               {detailNode.outlineUrl ? (
                 <a
                   href={detailNode.outlineUrl}
@@ -1165,6 +1189,11 @@ export function RoadmapPlanner({
           </div>
         </div>
       )}
+
+      <CourseDetailModal
+        course={apiCourseDetail}
+        onClose={() => setApiCourseDetail(null)}
+      />
 
       {/* Course Settings / Move Semester Modal */}
       {editingNode && (

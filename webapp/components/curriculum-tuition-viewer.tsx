@@ -11,6 +11,7 @@ import {
   ChevronUp,
   Copy,
   ExternalLink,
+  Info,
   Layers,
   ListChecks,
   Search,
@@ -27,6 +28,7 @@ import {
   type CourseSubGroup,
   type StudyMultiplierOption,
 } from "@/lib/calculators/tuition";
+import { CourseDetailModal, type CourseModalBasicInfo } from "@/components/course-detail-modal";
 import { TuitionFormulaTooltip } from "@/components/tuition-formula-tooltip";
 import { formatVnd, normalizeVietnameseSearch } from "@/lib/formatters";
 import type { CurriculumCourse, ProgramCurriculum } from "@/types/hust";
@@ -109,6 +111,7 @@ export function CurriculumTuitionViewer({
   );
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
   const [copiedSummary, setCopiedSummary] = useState(false);
+  const [activeCourseDetail, setActiveCourseDetail] = useState<CourseModalBasicInfo | null>(null);
 
   const deferredSearch = useDeferredValue(courseSearch);
 
@@ -208,6 +211,20 @@ export function CurriculumTuitionViewer({
     () => uniqueCourses.filter((c) => selectedIds.has(getCourseKey(c))),
     [uniqueCourses, selectedIds]
   );
+
+  function openCourseDetail(course: CurriculumCourse) {
+    if (!course.courseId) return;
+    setActiveCourseDetail({
+      courseId: course.courseId,
+      nameVi: course.nameVi,
+      nameEn: course.nameEn,
+      credits: course.credits,
+      creditInfo: course.creditInfo,
+      tchp: course.tchp,
+      outlineUrl: course.outlineUrl,
+      examWeight: course.examWeight,
+    });
+  }
 
   function toggleCourse(courseKey: string) {
     setSelectedIds((prev) => {
@@ -607,6 +624,7 @@ export function CurriculumTuitionViewer({
                             curriculum={curriculum}
                             isDualRateProgram={isDualRateProgram}
                             showSemesterBadge={isBlockMode}
+                            onOpenDetail={openCourseDetail}
                           />
                         </div>
                       ))}
@@ -621,6 +639,7 @@ export function CurriculumTuitionViewer({
                       curriculum={curriculum}
                       isDualRateProgram={isDualRateProgram}
                       showSemesterBadge={isBlockMode}
+                      onOpenDetail={openCourseDetail}
                     />
                   )}
                 </details>
@@ -649,7 +668,12 @@ export function CurriculumTuitionViewer({
         </div>
       </aside>
 
-      {/* Mobile Sticky Bottom Calculator Summary + Expandable Drawer */}
+      <CourseDetailModal
+        course={activeCourseDetail}
+        onClose={() => setActiveCourseDetail(null)}
+      />
+
+            {/* Mobile Sticky Bottom Calculator Summary + Expandable Drawer */}
       <div className="fixed inset-x-0 bottom-0 z-30 border-t border-slate-200 bg-white/95 shadow-[0_-8px_24px_rgba(15,23,42,0.08)] backdrop-blur lg:hidden">
         {mobileDrawerOpen && (
           <div className="max-h-[72vh] overflow-y-auto border-b border-slate-200 p-4">
@@ -712,6 +736,7 @@ function CourseGroupTable({
   curriculum,
   isDualRateProgram,
   showSemesterBadge,
+  onOpenDetail,
 }: {
   groupId: string;
   groupTitle: string;
@@ -721,6 +746,7 @@ function CourseGroupTable({
   curriculum: ProgramCurriculum;
   isDualRateProgram: boolean;
   showSemesterBadge: boolean;
+  onOpenDetail: (course: CurriculumCourse) => void;
 }) {
   return (
     <div>
@@ -772,18 +798,19 @@ function CourseGroupTable({
                     </p>
                   )}
                 </div>
-                {course.outlineUrl && (
-                  <a
-                    href={course.outlineUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    onClick={(e) => e.stopPropagation()}
-                    title={`Tải đề cương ${course.courseId}`}
-                    aria-label={`Mở đề cương học phần ${course.courseId}`}
-                    className="shrink-0 rounded-md border border-slate-200 bg-white p-1 text-slate-500 active:border-[#c8102e] active:text-[#c8102e]"
+                {course.courseId && (
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onOpenDetail(course);
+                    }}
+                    title={`Xem thông tin chi tiết ${course.courseId}`}
+                    aria-label={`Xem thông tin chi tiết học phần ${course.courseId}`}
+                    className="shrink-0 rounded-md border border-slate-200 bg-white p-1 text-sky-700 active:border-[#c8102e] active:text-[#c8102e]"
                   >
-                    <ExternalLink className="h-3.5 w-3.5" />
-                  </a>
+                    <Info className="h-3.5 w-3.5" />
+                  </button>
                 )}
               </div>
 
@@ -945,8 +972,23 @@ function CourseGroupTable({
                 <td
                   data-label="Mã học phần"
                   className="whitespace-nowrap px-3 py-3 font-mono text-xs font-bold text-[#c8102e]"
+                  onClick={(e) => {
+                    if (!course.courseId) return;
+                    e.stopPropagation();
+                    onOpenDetail(course);
+                  }}
                 >
-                  {displayCode}
+                  {course.courseId ? (
+                    <button
+                      type="button"
+                      title={`Xem thông tin chi tiết ${course.courseId}`}
+                      className="cursor-pointer font-mono font-bold text-[#c8102e] underline decoration-rose-200 decoration-dotted underline-offset-4 hover:decoration-[#c8102e]"
+                    >
+                      {displayCode}
+                    </button>
+                  ) : (
+                    displayCode
+                  )}
                 </td>
                 <td data-label="Tên học phần" className="px-3 py-3">
                   <div className="font-semibold text-slate-900">
@@ -1055,20 +1097,33 @@ function CourseGroupTable({
                   className="px-3 py-3 text-center"
                   onClick={(e) => e.stopPropagation()}
                 >
-                  {course.outlineUrl ? (
-                    <a
-                      href={course.outlineUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      title={`Tải đề cương ${course.courseId}`}
-                      aria-label={`Mở đề cương học phần ${course.courseId}`}
-                      className="inline-flex items-center justify-center rounded-lg border border-slate-200 bg-white p-1.5 text-slate-600 transition-colors hover:border-[#c8102e] hover:text-[#c8102e]"
-                    >
-                      <ExternalLink className="h-3.5 w-3.5" />
-                    </a>
-                  ) : (
-                    <span className="text-xs text-slate-300">—</span>
-                  )}
+                  <div className="inline-flex items-center gap-1">
+                    {course.courseId && (
+                      <button
+                        type="button"
+                        onClick={() => onOpenDetail(course)}
+                        title={`Xem thông tin môn học ${course.courseId}`}
+                        aria-label={`Xem thông tin môn học ${course.courseId}`}
+                        className="inline-flex items-center justify-center rounded-lg border border-sky-200 bg-sky-50 p-1.5 text-sky-700 transition-colors hover:border-[#c8102e] hover:bg-rose-50 hover:text-[#c8102e]"
+                      >
+                        <Info className="h-3.5 w-3.5" />
+                      </button>
+                    )}
+                    {course.outlineUrl ? (
+                      <a
+                        href={course.outlineUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        title={`Tải đề cương ${course.courseId}`}
+                        aria-label={`Mở đề cương học phần ${course.courseId}`}
+                        className="inline-flex items-center justify-center rounded-lg border border-slate-200 bg-white p-1.5 text-slate-600 transition-colors hover:border-[#c8102e] hover:text-[#c8102e]"
+                      >
+                        <ExternalLink className="h-3.5 w-3.5" />
+                      </a>
+                    ) : !course.courseId ? (
+                      <span className="text-xs text-slate-300">—</span>
+                    ) : null}
+                  </div>
                 </td>
               </tr>
             );

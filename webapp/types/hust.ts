@@ -193,3 +193,30 @@ export interface TuitionScheduleData {
   tierBracketsVnd: Record<string, unknown>;
   generalEdUnitPriceNonStandard2026Vnd: number;
 }
+
+export interface CourseBook {
+  title: string;
+  authors?: string;
+  year?: string;
+  publisher?: string;
+}
+
+export interface CourseDetail {
+  courseId: string;
+  nameVi: string;
+  nameEn: string;
+  credits: number | null;
+  creditInfo: string;
+  ects: number | null;
+  examWeight: number | null;
+  unitName: string;
+  resumeVi: string;
+  resumeEn: string;
+  descriptionVi: string;
+  descriptionEn: string;
+  syllabusUrls: string[];
+  outlineUrls: string[];
+  textBooks: CourseBook[];
+  refBooks: CourseBook[];
+  lastSemesters: string[];
+}

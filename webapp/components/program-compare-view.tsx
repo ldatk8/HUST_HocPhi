@@ -27,6 +27,7 @@ import {
   type CompareMode,
   type CompareRow,
 } from "@/lib/calculators/compare";
+import { CourseDetailModal, type CourseModalBasicInfo } from "@/components/course-detail-modal";
 import { getCourseKey } from "@/lib/calculators/tuition";
 import {
   formatAnnualTuitionRange,
@@ -117,6 +118,7 @@ export function ProgramCompareView({ programs }: ProgramCompareViewProps) {
   const [courseFilter, setCourseFilter] = useState<CompareCourseFilter>("all");
   const [courseSearch, setCourseSearch] = useState("");
   const [pickerSlot, setPickerSlot] = useState<number | null>(null);
+  const [activeCourseDetail, setActiveCourseDetail] = useState<CourseModalBasicInfo | null>(null);
 
   // Cache fetched curricula in memory
   const cacheRef = useRef<Map<string, ProgramCurriculum>>(new Map());
@@ -858,7 +860,22 @@ export function ProgramCompareView({ programs }: ProgramCompareViewProps) {
                                   return (
                                     <li
                                       key={`${cell.programCode}-${ck}-${cIdx}`}
-                                      className={`rounded-lg border px-2.5 py-1.5 text-xs ${
+                                      onClick={() => {
+                                        if (!course.courseId) return;
+                                        setActiveCourseDetail({
+                                          courseId: course.courseId,
+                                          nameVi: course.nameVi,
+                                          nameEn: course.nameEn,
+                                          credits: course.credits,
+                                          creditInfo: course.creditInfo,
+                                          tchp: course.tchp,
+                                          outlineUrl: course.outlineUrl,
+                                          examWeight: course.examWeight,
+                                        });
+                                      }}
+                                      className={`rounded-lg border px-2.5 py-1.5 text-xs transition-colors ${
+                                        course.courseId ? "cursor-pointer hover:border-[#c8102e]" : ""
+                                      } ${
                                         isSharedAny
                                           ? "border-emerald-200 bg-emerald-50/70"
                                           : "border-slate-200 bg-slate-50/40"
@@ -913,6 +930,11 @@ export function ProgramCompareView({ programs }: ProgramCompareViewProps) {
           )}
         </div>
       )}
+
+      <CourseDetailModal
+        course={activeCourseDetail}
+        onClose={() => setActiveCourseDetail(null)}
+      />
 
       {/* Program Picker Modal */}
       {pickerSlot !== null && (

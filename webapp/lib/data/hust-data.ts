@@ -3,6 +3,7 @@ import path from "node:path";
 import { cacheLife } from "next/cache";
 import courseRoadmapMetaRaw from "./course-roadmap-meta.json";
 import type {
+  CourseDetail,
   ProgramCurriculum,
   ProgramsMasterData,
   ProgramSummary,
@@ -105,4 +106,23 @@ export async function getCourseRoadmapMeta(
     }
   }
   return result;
+}
+
+let courseDetailsCache: Record<string, CourseDetail> | null = null;
+
+export async function getCourseDetail(
+  code: string
+): Promise<CourseDetail | null> {
+  const normalized = decodeURIComponent(code).trim().toUpperCase();
+  if (!normalized) return null;
+
+  if (!courseDetailsCache) {
+    const file = await readJsonFile<{ courses: Record<string, CourseDetail> }>([
+      "courses",
+      "course_details.json",
+    ]);
+    courseDetailsCache = file.courses ?? {};
+  }
+
+  return courseDetailsCache[normalized] ?? null;
 }
