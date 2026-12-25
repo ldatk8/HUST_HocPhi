@@ -8,6 +8,8 @@ import {
   detectScheduleConflicts,
   exportTimetableToIcs,
   extractCoursesFromRoadmapStorage,
+  filterAvailableClassesForCourse,
+  groupCandidateClassesBySlot,
   formatMinutesToClock,
   formatWeeksCompact,
   generateAutoSchedules,
@@ -358,5 +360,109 @@ describe("Roadmap extraction, auto-scheduler, custom class, bulk paste & ICS exp
     assert.ok(ics.includes("BEGIN:VEVENT"));
     assert.ok(ics.includes("ZZ9999"));
     assert.ok(ics.includes("END:VCALENDAR"));
+  });
+});
+
+
+describe("On-calendar candidate filtering & slot grouping (Step 3)", () => {
+  it("guides LT -> companion BT phase and hides conflicting/full/other-program classes", () => {
+    const otherSelected = makeClass({
+      classId: "900001",
+      courseId: "IT3011",
+      sessions: [
+        { sessionNo: 1, dayOfWeek: 2, timeRange: "0645-0910", startMinutes: 405, endMinutes: 550, shift: "Sáng", startPeriod: 1, endPeriod: 3, weeksRaw: "25-30", weeks: [25, 26, 27, 28, 29, 30], room: "D9-101" },
+      ],
+    });
+    const ltConflict = makeClass({
+      classId: "100001",
+      courseId: "MI1111",
+      classType: "LT",
+      programGroup: "CT CHUẨN",
+      sessions: [
+        { sessionNo: 1, dayOfWeek: 2, timeRange: "0645-0910", startMinutes: 405, endMinutes: 550, shift: "Sáng", startPeriod: 1, endPeriod: 3, weeksRaw: "25-30", weeks: [25, 26, 27, 28, 29, 30], room: "D3-201" },
+      ],
+    });
+    const ltGood = makeClass({
+      classId: "100002",
+      courseId: "MI1111",
+      classType: "LT",
+      programGroup: "CT CHUẨN",
+      sessions: [
+        { sessionNo: 1, dayOfWeek: 3, timeRange: "0645-0910", startMinutes: 405, endMinutes: 550, shift: "Sáng", startPeriod: 1, endPeriod: 3, weeksRaw: "25-30", weeks: [25, 26, 27, 28, 29, 30], room: "D3-202" },
+      ],
+    });
+    const ltElitech = makeClass({
+      classId: "100003",
+      courseId: "MI1111",
+      classType: "LT",
+      programGroup: "ELITECH",
+      sessions: [
+        { sessionNo: 1, dayOfWeek: 4, timeRange: "0645-0910", startMinutes: 405, endMinutes: 550, shift: "Sáng", startPeriod: 1, endPeriod: 3, weeksRaw: "25-30", weeks: [25, 26, 27, 28, 29, 30], room: "D3-203" },
+      ],
+    });
+    const btOfGood = makeClass({
+      classId: "100020",
+      companionClassId: "100002",
+      courseId: "MI1111",
+      classType: "BT",
+      programGroup: "CT CHUẨN",
+      sessions: [
+        { sessionNo: 1, dayOfWeek: 5, timeRange: "1230-1400", startMinutes: 750, endMinutes: 840, shift: "Chiều", startPeriod: 1, endPeriod: 2, weeksRaw: "25-30", weeks: [25, 26, 27, 28, 29, 30], room: "D3-305" },
+      ],
+    });
+
+    const allMi = [ltConflict, ltGood, ltElitech, btOfGood];
+
+    // Phase 1: nothing selected for MI1111 -> surfaces only non-conflicting CT CHUẨN LT classes
+    const phase1 = filterAvailableClassesForCourse("MI1111", allMi, [otherSelected], {
+      programGroupFilter: "CT CHUẨN",
+      hideFullOrClosed: true,
+      hideConflicts: true,
+    });
+    assert.equal(phase1.activeComponentPhase, "lecture");
+    assert.deepEqual(phase1.candidateClasses.map((c) => c.classId), ["100002"]);
+    assert.equal(phase1.stats.hiddenByProgram, 1);
+    assert.equal(phase1.stats.hiddenByConflict, 1);
+
+    // Phase 2: user picked ltGood -> auto-switches to bt_for_parent surfacing only btOfGood!
+    const phase2 = filterAvailableClassesForCourse("MI1111", allMi, [otherSelected, ltGood], {
+      programGroupFilter: "CT CHUẨN",
+      hideFullOrClosed: true,
+      hideConflicts: true,
+    });
+    assert.equal(phase2.activeComponentPhase, "bt_for_parent");
+    assert.equal(phase2.activeParentId, "100002");
+    assert.deepEqual(phase2.candidateClasses.map((c) => c.classId), ["100020"]);
+  });
+
+  it("groups parallel rooms sharing exact same time slot into one CandidateTimeSlot", () => {
+    const c1 = makeClass({
+      classId: "200001",
+      courseId: "SSH1111",
+      sessions: [
+        { sessionNo: 1, dayOfWeek: 2, timeRange: "0645-0910", startMinutes: 405, endMinutes: 550, shift: "Sáng", startPeriod: 1, endPeriod: 3, weeksRaw: "25-32", weeks: [25, 26, 27, 28, 29, 30, 31, 32], room: "D3-101" },
+      ],
+    });
+    const c2 = makeClass({
+      classId: "200002",
+      courseId: "SSH1111",
+      sessions: [
+        { sessionNo: 1, dayOfWeek: 2, timeRange: "0645-0910", startMinutes: 405, endMinutes: 550, shift: "Sáng", startPeriod: 1, endPeriod: 3, weeksRaw: "25-32", weeks: [25, 26, 27, 28, 29, 30, 31, 32], room: "D3-102" },
+      ],
+    });
+    const c3 = makeClass({
+      classId: "200003",
+      courseId: "SSH1111",
+      sessions: [
+        { sessionNo: 1, dayOfWeek: 4, timeRange: "1230-1455", startMinutes: 750, endMinutes: 895, shift: "Chiều", startPeriod: 1, endPeriod: 3, weeksRaw: "25-32", weeks: [25, 26, 27, 28, 29, 30, 31, 32], room: "D9-401" },
+      ],
+    });
+
+    const slots = groupCandidateClassesBySlot([c1, c2, c3], "all");
+    assert.equal(slots.length, 2);
+    assert.equal(slots[0].dayOfWeek, 2);
+    assert.equal(slots[0].classes.length, 2);
+    assert.equal(slots[1].dayOfWeek, 4);
+    assert.equal(slots[1].classes.length, 1);
   });
 });

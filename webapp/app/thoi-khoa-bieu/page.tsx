@@ -11,7 +11,7 @@ import {
 export const metadata: Metadata = {
   title: "Xếp Thời Khóa Biểu — HUST Helper",
   description:
-    "Công cụ xếp thời khóa biểu ĐH Bách khoa Hà Nội trực quan: có sẵn TKB kỳ 2026.2, nạp môn tự động từ CTĐT & lộ trình cá nhân, kiểm tra trùng lịch theo tuần chẵn/lẻ, gợi ý TKB tự động và copy mã lớp ĐKHP.",
+    "Công cụ xếp thời khóa biểu ĐH Bách khoa Hà Nội 4 bước: chọn CTĐT, nhập mã học phần, xem và bấm chọn lớp khả dụng trực tiếp trên lịch tuần không trùng, chốt lịch và copy mã ĐKHP.",
 };
 
 export default function TimetablePage({
@@ -32,8 +32,7 @@ export default function TimetablePage({
           </h1>
         </div>
         <p className="max-w-3xl text-xs leading-relaxed text-slate-600 sm:text-sm">
-          Tích hợp sẵn TKB kỳ 2026.2 (hoặc tải file <code className="rounded bg-slate-100 px-1 py-0.5 font-mono text-[11px]">.csv</code> kỳ mới).
-          Tự động nạp môn từ <strong>lộ trình cá nhân đã lưu trên trình duyệt</strong>, kiểm tra trùng lịch chính xác theo từng tuần chẵn/lẻ, hỗ trợ tự thêm môn ngoài dữ liệu và gợi ý TKB không trùng.
+          Quy trình 4 bước trực quan: <strong>B1</strong> Chọn CTĐT → <strong>B2</strong> Nhập từng mã học phần → <strong>B3</strong> Xem &amp; chọn lớp khả dụng ngay trên lịch tuần (tự động ẩn trùng lịch theo tuần chẵn/lẻ) → <strong>B4</strong> Chốt lịch &amp; sao chép mã ĐKHP. Hỗ trợ sẵn TKB kỳ 2026.2 hoặc tải file <code className="rounded bg-slate-100 px-1 py-0.5 font-mono text-[11px]">.csv</code> kỳ mới.
         </p>
       </header>
 

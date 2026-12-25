@@ -1080,3 +1080,257 @@ export function exportTimetableToIcs(
   lines.push("END:VCALENDAR");
   return lines.join("\r\n");
 }
+
+
+export type TimetableShiftFilter = "ALL" | "Sáng" | "Chiều";
+export type TimetableComponentMode = "auto" | "all" | "lecture" | "bt" | "lab";
+
+export interface CourseAvailableClassesResult {
+  /** Candidate classes eligible to overlay on the weekly grid (excluding already-selected classes). */
+  candidateClasses: TimetableClass[];
+  /** All filtered classes (including selected classes) for compact list fallback. */
+  allMatchingClasses: TimetableClass[];
+  /** Classes matching filters that have no fixed time sessions (ĐA, TT, ĐATN...). */
+  unscheduledCandidates: TimetableClass[];
+  /** Guided component phase based on HUST LT -> BT -> TN structure. */
+  activeComponentPhase: "lecture" | "bt_for_parent" | "lab" | "all";
+  activeParentId: string | null;
+  phaseHint: string;
+  stats: {
+    totalRaw: number;
+    hiddenByProgram: number;
+    hiddenByFullOrClosed: number;
+    hiddenByConflict: number;
+    hiddenByShift: number;
+  };
+}
+
+export interface CandidateTimeSlot {
+  key: string;
+  dayOfWeek: number;
+  startMinutes: number;
+  endMinutes: number;
+  classes: TimetableClass[];
+  sessions: TimetableSession[];
+}
+
+/**
+ * Filter available classes for a focused course in Step 3 (on-calendar selection),
+ * respecting HUST LT -> companion BT -> TN lab pairing, program group, capacity,
+ * shift preference, and week-aware conflict exclusion.
+ */
+export function filterAvailableClassesForCourse(
+  courseId: string,
+  allClassesOfCourse: TimetableClass[],
+  selectedClasses: TimetableClass[],
+  options: {
+    programGroupFilter: string;
+    hideFullOrClosed: boolean;
+    hideConflicts: boolean;
+    shiftFilter?: TimetableShiftFilter;
+    componentMode?: TimetableComponentMode;
+  }
+): CourseAvailableClassesResult {
+  const normCid = courseId.trim().toUpperCase();
+  const shiftFilter = options.shiftFilter ?? "ALL";
+  const componentMode = options.componentMode ?? "auto";
+  const selectedForCourse = selectedClasses.filter(
+    (c) => c.courseId.toUpperCase() === normCid
+  );
+  const selectedIdSet = new Set(selectedForCourse.map((c) => c.classId));
+  const reqStatus = getRequiredComponentsStatus(
+    normCid,
+    selectedForCourse,
+    allClassesOfCourse
+  );
+  const fullStructure = analyzeCourseClassStructure(allClassesOfCourse);
+
+  // Determine which component layer should be surfaced on the calendar grid
+  let activeComponentPhase: "lecture" | "bt_for_parent" | "lab" | "all" = "all";
+  let activeParentId: string | null = null;
+  let phaseHint = "Bấm trực tiếp vào khung giờ lớp khả dụng trên lịch để chọn.";
+
+  if (componentMode === "lecture") {
+    activeComponentPhase = "lecture";
+    phaseHint = "Đang hiện các lớp Lý thuyết (LT / LT+BT).";
+  } else if (componentMode === "bt") {
+    activeComponentPhase = "bt_for_parent";
+    activeParentId =
+      reqStatus.missingParentId ??
+      selectedForCourse.find((c) => (fullStructure.childrenByParentId[c.classId]?.length ?? 0) > 0)
+        ?.classId ??
+      null;
+    phaseHint = activeParentId
+      ? `Đang hiện các lớp BT/TH kèm cho lớp LT #${activeParentId}.`
+      : "Đang hiện các lớp Bài tập / Thực hành kèm.";
+  } else if (componentMode === "lab") {
+    activeComponentPhase = "lab";
+    phaseHint = "Đang hiện các lớp Thí nghiệm (TN).";
+  } else if (componentMode === "all") {
+    activeComponentPhase = "all";
+    phaseHint = "Đang hiện tất cả loại lớp khả dụng trên lịch.";
+  } else {
+    // Smart "auto" guidance for HUST LT -> companion BT -> TN flow
+    if (reqStatus.status === "missing_bt" && reqStatus.missingParentId) {
+      activeComponentPhase = "bt_for_parent";
+      activeParentId = reqStatus.missingParentId;
+      phaseHint = `Đã chọn LT #${activeParentId} — chọn thêm 1 lớp BT/TH kèm ngay trên lịch!`;
+    } else if (reqStatus.status === "missing_tn") {
+      activeComponentPhase = "lab";
+      phaseHint = "Môn yêu cầu Thí nghiệm — chọn thêm 1 lớp TN ngay trên lịch!";
+    } else if (
+      reqStatus.status === "empty" &&
+      (fullStructure.ltParents.length > 0 || fullStructure.labClasses.length > 0) &&
+      (fullStructure.ltParents.length > 0 || fullStructure.standaloneLectureClasses.length > 0)
+    ) {
+      activeComponentPhase = "lecture";
+      phaseHint =
+        fullStructure.ltParents.length > 0
+          ? "Bước 1: Chọn 1 lớp Lý thuyết (LT / LT+BT) trên lịch — sau đó web sẽ hiện lớp BT kèm."
+          : "Chọn 1 lớp học chính trên lịch (sau đó chọn lớp TN nếu môn yêu cầu).";
+    } else if (reqStatus.status === "complete") {
+      activeComponentPhase = "all";
+      phaseHint =
+        "Môn này đã chọn đủ lớp — bạn vẫn có thể bấm vào khung giờ khác trên lịch để đổi lớp.";
+    }
+  }
+
+  let hiddenByProgram = 0;
+  let hiddenByFullOrClosed = 0;
+  let hiddenByConflict = 0;
+  let hiddenByShift = 0;
+
+  const allMatchingClasses: TimetableClass[] = [];
+  const candidateClasses: TimetableClass[] = [];
+  const unscheduledCandidates: TimetableClass[] = [];
+
+  for (const cls of allClassesOfCourse) {
+    const isSelected = selectedIdSet.has(cls.classId);
+    const ct = cls.classType.toUpperCase().trim();
+
+    if (!isSelected && !cls.isCustom) {
+      if (
+        options.programGroupFilter !== "ALL" &&
+        cls.programGroup.toUpperCase() !== options.programGroupFilter.toUpperCase()
+      ) {
+        hiddenByProgram += 1;
+        continue;
+      }
+
+      if (options.hideFullOrClosed && !isClassOpenAndHasSeat(cls)) {
+        hiddenByFullOrClosed += 1;
+        continue;
+      }
+
+      if (shiftFilter !== "ALL" && cls.sessions.length > 0) {
+        const matchesShift = cls.sessions.every((s) =>
+          shiftFilter === "Sáng"
+            ? s.startMinutes < 12 * 60
+            : s.startMinutes >= 12 * 60
+        );
+        if (!matchesShift) {
+          hiddenByShift += 1;
+          continue;
+        }
+      }
+
+      // Conflict check: when checking a TN or BT child, don't ignore the parent LT of the same course!
+      const isCompanionOrLab = Boolean(cls.companionClassId) || ct === "TN";
+      if (options.hideConflicts) {
+        const conf = wouldClassConflict(
+          cls,
+          selectedClasses,
+          isCompanionOrLab ? undefined : normCid
+        );
+        if (conf.length > 0) {
+          hiddenByConflict += 1;
+          continue;
+        }
+      }
+    }
+
+    allMatchingClasses.push(cls);
+
+    if (isSelected) continue;
+
+    // Component-phase filtering for clean calendar overlay
+    let includeInOverlay = true;
+    if (activeComponentPhase === "lecture") {
+      const isChildBt =
+        Boolean(cls.companionClassId) &&
+        allClassesOfCourse.some((p) => p.classId === cls.companionClassId);
+      includeInOverlay = !isChildBt && ct !== "TN";
+    } else if (activeComponentPhase === "bt_for_parent") {
+      includeInOverlay = activeParentId
+        ? cls.companionClassId === activeParentId
+        : Boolean(cls.companionClassId);
+    } else if (activeComponentPhase === "lab") {
+      includeInOverlay = ct === "TN";
+    }
+
+    if (!includeInOverlay) continue;
+
+    if (cls.sessions.length === 0) {
+      unscheduledCandidates.push(cls);
+    } else {
+      candidateClasses.push(cls);
+    }
+  }
+
+  return {
+    candidateClasses,
+    allMatchingClasses,
+    unscheduledCandidates,
+    activeComponentPhase,
+    activeParentId,
+    phaseHint,
+    stats: {
+      totalRaw: allClassesOfCourse.length,
+      hiddenByProgram,
+      hiddenByFullOrClosed,
+      hiddenByConflict,
+      hiddenByShift,
+    },
+  };
+}
+
+/**
+ * Group candidate classes sharing the exact same (dayOfWeek, startMinutes, endMinutes)
+ * into clean CandidateTimeSlots so the WeeklyGrid never collapses into tiny unreadably narrow lanes
+ * when a popular course (e.g. MI1111, SSH1111) has 8+ parallel rooms in the same period.
+ */
+export function groupCandidateClassesBySlot(
+  candidateClasses: TimetableClass[],
+  selectedWeek: number | "all" = "all"
+): CandidateTimeSlot[] {
+  const slotMap = new Map<string, CandidateTimeSlot>();
+
+  for (const cls of candidateClasses) {
+    for (const s of cls.sessions) {
+      if (selectedWeek !== "all" && !s.weeks.includes(selectedWeek)) continue;
+      const key = `${s.dayOfWeek}|${s.startMinutes}|${s.endMinutes}`;
+      const existing = slotMap.get(key);
+      if (existing) {
+        if (!existing.classes.some((c) => c.classId === cls.classId)) {
+          existing.classes.push(cls);
+          existing.sessions.push(s);
+        }
+      } else {
+        slotMap.set(key, {
+          key,
+          dayOfWeek: s.dayOfWeek,
+          startMinutes: s.startMinutes,
+          endMinutes: s.endMinutes,
+          classes: [cls],
+          sessions: [s],
+        });
+      }
+    }
+  }
+
+  return Array.from(slotMap.values()).sort((a, b) => {
+    if (a.dayOfWeek !== b.dayOfWeek) return a.dayOfWeek - b.dayOfWeek;
+    if (a.startMinutes !== b.startMinutes) return a.startMinutes - b.startMinutes;
+    return a.endMinutes - b.endMinutes;
+  });
+}
