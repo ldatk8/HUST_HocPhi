@@ -220,3 +220,6 @@ export interface CourseDetail {
   refBooks: CourseBook[];
   lastSemesters: string[];
 }
+
+export * from "./timetable";
+export * from "./scholarship";

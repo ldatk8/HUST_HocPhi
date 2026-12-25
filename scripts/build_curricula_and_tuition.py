@@ -13,7 +13,9 @@ from scripts.curriculum_parsers import (
     canonicalize_block_name,
     clean_spaces,
     extract_credit_info,
+    find_all_course_codes,
     norm_title,
+    parse_docling_curriculum,
     parse_pdf_explicit_semester_col,
     parse_pdf_semester_grid,
     parse_sem_course_map,
@@ -80,12 +82,12 @@ PROGRAM_SPECS: dict[str, dict[str, Any]] = {
     # --- SME ---
     "ME1": {"school": "sme", "tier": "standard", "unit26": 700000, "dur": 4.0, "tc": 132, "parser": "explicit", "pdf": "chuong-trinh-dao-tao/sme/ctdt-chuan-ky-thuat-co-dien-tu_k70.pdf", "aliases": []},
     "ME2": {"school": "sme", "tier": "standard", "unit26": 680000, "dur": 4.0, "tc": 132, "parser": "4col", "pdf": "chuong-trinh-dao-tao/sme/1.2._K_thu_t_C_kh_.pdf", "aliases": []},
-    "ME-E1": {"school": "sme", "tier": "elitech", "unit26": 850000, "dur": 4.0, "tc": 132, "pdf": "chuong-trinh-dao-tao/sme/cttt_cdt_k70.pdf", "aliases": []},
+    "ME-E1": {"school": "sme", "tier": "elitech", "unit26": 850000, "dur": 4.0, "tc": 132, "parser": "docling", "use_ocr": True, "pdf": "chuong-trinh-dao-tao/sme/cttt_cdt_k70.pdf", "aliases": []},
     "ME-TN": {"school": "sme", "tier": "talent", "unit26": 700000, "dur": 4.5, "tc": 150, "parser": "grid", "max_sem": 9, "pdf": "chuong-trinh-dao-tao/sme/CTDT_CDT_TN.pdf", "nameVi": "Hệ thống Cơ điện tử thông minh và Robot (CT Tài năng)", "nameEn": "Smart Mechatronics & Robotics (Talent Program)", "aliases": ["CTTN-CĐTT"]},
     "ME-CK-TN": {"school": "sme", "tier": "talent", "unit26": 700000, "dur": 4.5, "tc": 150, "parser": "4col", "pdf": "chuong-trinh-dao-tao/sme/1.2._K_thu_t_C_kh_.pdf", "nameVi": "Kỹ thuật Cơ khí – Gia công thông minh (CT Tài năng)", "nameEn": "Mechanical Engineering - Smart Manufacturing (Talent Program)", "aliases": ["CTTN-CK"]},
-    "ME-LUH": {"school": "sme", "tier": "international", "unit26": 950000, "dur": 4.0, "tc": 132, "pdf": "chuong-trinh-dao-tao/sme/luh_cdt_k70.pdf", "aliases": []},
-    "ME-NUT": {"school": "sme", "tier": "international", "unit26": 1000000, "dur": 4.0, "tc": 132, "pdf": "chuong-trinh-dao-tao/sme/nut_cdt_k70.pdf", "aliases": []},
-    "ME-GU": {"school": "sme", "tier": "international", "unit26": 1000000, "dur": 4.0, "tc": 132, "parser": "explicit", "pdf": "chuong-trinh-dao-tao/sme/update-me-gu-programme-from-k70-onwards.pdf", "aliases": []},
+    "ME-LUH": {"school": "sme", "tier": "international", "unit26": 950000, "dur": 4.0, "tc": 132, "parser": "docling", "use_ocr": True, "pdf": "chuong-trinh-dao-tao/sme/luh_cdt_k70.pdf", "aliases": []},
+    "ME-NUT": {"school": "sme", "tier": "international", "unit26": 1000000, "dur": 4.0, "tc": 132, "parser": "docling", "use_ocr": True, "pdf": "chuong-trinh-dao-tao/sme/nut_cdt_k70.pdf", "aliases": []},
+    "ME-GU": {"school": "sme", "tier": "international", "unit26": 1000000, "dur": 4.0, "tc": 132, "parser": "docling", "pdf": "chuong-trinh-dao-tao/sme/update-me-gu-programme-from-k70-onwards.pdf", "aliases": []},
     "HE1": {"school": "sme", "tier": "standard", "unit26": 620000, "dur": 4.0, "tc": 132, "parser": "4col", "pdf": "chuong-trinh-dao-tao/sme/4.3._K_thu_t_Nhi_t.pdf", "aliases": []},
     "TE1": {"school": "sme", "tier": "standard", "unit26": 680000, "dur": 4.0, "tc": 132, "aliases": []},
     "TE2": {"school": "sme", "tier": "standard", "unit26": 680000, "dur": 4.0, "tc": 132, "aliases": []},
@@ -97,12 +99,12 @@ PROGRAM_SPECS: dict[str, dict[str, Any]] = {
     "CH1": {"school": "scls", "tier": "standard", "unit26": 620000, "dur": 4.0, "tc": 132, "parser": "explicit", "pdf": "chuong-trinh-dao-tao/scls/qd_ctdt_ky_thuat_hoa_hoc_k71_ct_chuan.pdf", "aliases": []},
     "CH2": {"school": "scls", "tier": "standard", "unit26": 620000, "dur": 4.0, "tc": 132, "parser": "grid", "pdf": "chuong-trinh-dao-tao/scls/2026_scls_ch2_cu_nhan_hoa_hoc_k70.pdf", "aliases": []},
     "CH-E11": {"school": "scls", "tier": "elitech", "unit26": 800000, "dur": 4.0, "tc": 132, "parser": "explicit", "pdf": "chuong-trinh-dao-tao/scls/qd_cap_nhat_cttt_hoa_duoc_k70.pdf", "aliases": []},
-    "CH-E20": {"school": "scls", "tier": "elitech", "unit26": 800000, "dur": 4.0, "tc": 132, "codeless_pdf": True, "pdf": "chuong-trinh-dao-tao/scls/2026_scls_che20_hoa_hoc_my_pham_khung_ctdt.pdf", "aliases": ["CHE20"]},
+    "CH-E20": {"school": "scls", "tier": "elitech", "unit26": 800000, "dur": 4.0, "tc": 132, "parser": "docling_codeless", "pdf": "chuong-trinh-dao-tao/scls/2026_scls_che20_hoa_hoc_my_pham_khung_ctdt.pdf", "aliases": ["CHE20"]},
     "CH-TN": {"school": "scls", "tier": "talent", "unit26": 700000, "dur": 4.5, "tc": 160, "parser": "explicit", "max_sem": 9, "pdf": "chuong-trinh-dao-tao/scls/ctdt_tai_nang_kthh_05_9_2026_tich_hop_cnths.pdf", "nameVi": "Kỹ thuật Hóa học (CT Tài năng tích hợp CN-ThS)", "nameEn": "Chemical Engineering (Talent Program)", "aliases": ["CTTN-KTHH"]},
     "BF1": {"school": "scls", "tier": "standard", "unit26": 680000, "dur": 4.0, "tc": 132, "parser": "explicit", "pdf": "chuong-trinh-dao-tao/scls/ctdt_ky_thuat_sinh_hoc_k70_ctdt_chuan.pdf", "aliases": []},
     "BF2": {"school": "scls", "tier": "standard", "unit26": 680000, "dur": 4.0, "tc": 132, "parser": "grid", "pdf": "chuong-trinh-dao-tao/scls/2025_scls_bf2_cu_nhan_kttp_k70.pdf", "aliases": []},
     "BF-E12": {"school": "scls", "tier": "elitech", "unit26": 800000, "dur": 4.0, "tc": 132, "parser": "grid", "pdf": "chuong-trinh-dao-tao/scls/2025_scls_bf_e12_cttt_kttp_khung_k70.pdf", "aliases": []},
-    "BF-E19": {"school": "scls", "tier": "elitech", "unit26": 800000, "dur": 4.0, "tc": 132, "parser": "grid", "pdf": "chuong-trinh-dao-tao/scls/2025_scls_bf_e19_cttt_ktsh_khung_k70.pdf", "aliases": []},
+    "BF-E19": {"school": "scls", "tier": "elitech", "unit26": 800000, "dur": 4.0, "tc": 132, "parser": "docling", "pdf": "chuong-trinh-dao-tao/scls/2025_scls_bf_e19_cttt_ktsh_khung_k70.pdf", "aliases": []},
     "EV1": {"school": "scls", "tier": "standard", "unit26": 620000, "dur": 4.0, "tc": 132, "parser": "grid", "pdf": "chuong-trinh-dao-tao/scls/2025_scls_ev1_ktmt_khung_k70.pdf", "aliases": []},
     "EV2": {"school": "scls", "tier": "standard", "unit26": 620000, "dur": 4.0, "tc": 132, "parser": "explicit", "pdf": "chuong-trinh-dao-tao/scls/ctdt_quan_ly_tai_nguyen_va_moi_truong_k70.pdf", "aliases": []},
 
@@ -120,9 +122,9 @@ PROGRAM_SPECS: dict[str, dict[str, Any]] = {
     # --- SMSE ---
     "MS1": {"school": "smse", "tier": "standard", "unit26": 620000, "dur": 4.0, "tc": 132, "parser": "grid", "pdf": "chuong-trinh-dao-tao/smse/mse-k65-khung-ct-cu-nhan-2023-10-19-upload-web.pdf", "aliases": []},
     "MS2": {"school": "smse", "tier": "standard", "unit26": 620000, "dur": 4.0, "tc": 132, "parser": "4col", "pdf": "chuong-trinh-dao-tao/smse/20231123-Khung_chuong_trinh_dao_tao_KTVDT-CNNN_cu_nhan_upload.pdf", "aliases": []},
-    "MS3": {"school": "smse", "tier": "standard", "unit26": 620000, "dur": 4.0, "tc": 132, "codeless_pdf": True, "pdf": "chuong-trinh-dao-tao/smse/Khung_ch_ng_tr_nh_o_t_o_C_ng_ngh_v_t_li_u_polyme_v_compozit.pdf", "aliases": []},
+    "MS3": {"school": "smse", "tier": "standard", "unit26": 620000, "dur": 4.0, "tc": 132, "parser": "docling_codeless", "pdf": "chuong-trinh-dao-tao/smse/Khung_ch_ng_tr_nh_o_t_o_C_ng_ngh_v_t_li_u_polyme_v_compozit.pdf", "aliases": []},
     "MS5": {"school": "smse", "tier": "standard", "unit26": 620000, "dur": 4.0, "tc": 132, "parser": "grid", "pdf": "chuong-trinh-dao-tao/smse/ctdt-cu-nhan-thac-si-kh-kt-in_song-ngu.03.03.2022.pdf", "aliases": []},
-    "MS-E3": {"school": "smse", "tier": "elitech", "unit26": 800000, "dur": 4.0, "tc": 132, "parser": "grid", "pdf": "chuong-trinh-dao-tao/smse/MSE3_-_Khung_CTTT_KH-KTVL.pdf", "aliases": []},
+    "MS-E3": {"school": "smse", "tier": "elitech", "unit26": 800000, "dur": 4.0, "tc": 132, "parser": "docling", "page_range": (1, 5), "pdf": "chuong-trinh-dao-tao/smse/MSE3_-_Khung_CTTT_KH-KTVL.pdf", "aliases": []},
     "TX1": {"school": "smse", "tier": "standard", "unit26": 620000, "dur": 4.0, "tc": 132, "aliases": ["TX2"]},
 
     # --- FAMI ---
@@ -302,6 +304,23 @@ def parse_seee_items(seee_list: list[dict[str, Any]], html_pages: list[dict[str,
                 vi_name = re.sub(r"\d+(?:\.\d+)?\s*\([^)]*\).*$", "", name_cell).strip()
                 inline_meta.setdefault(cid, (vi_name, ci_str, tc_val))
 
+    # Detect SEEE source bug (ET-LUH): webpage placed credit count (2, 3, 4, 6, 8) into semester grid columns 1..8!
+    sem_vals_raw = [x.get("semester") for x in seee_list if x.get("semester")]
+    sem_equals_credit = 0
+    sem_compared = 0
+    for x in seee_list:
+        cid = str(x.get("courseId") or "").strip().upper()
+        sv = x.get("semester")
+        tc_m = inline_meta.get(cid, ("", "", 0.0))[2]
+        if sv and tc_m > 0:
+            sem_compared += 1
+            if int(sv) == int(round(tc_m)):
+                sem_equals_credit += 1
+    corrupted_sems = (
+        seee_key.upper() == "ET-LUH"
+        or (1 not in sem_vals_raw and sem_compared >= 10 and (sem_equals_credit / sem_compared) >= 0.8)
+    )
+
     out: list[dict[str, Any]] = []
     for x in seee_list:
         cid = str(x.get("courseId") or "").strip().upper()
@@ -312,7 +331,7 @@ def parse_seee_items(seee_list: list[dict[str, Any]], html_pages: list[dict[str,
         meta = inline_meta.get(cid, ("", "", 0.0))
         out.append({
             "courseId": cid,
-            "semester": x.get("semester"),
+            "semester": None if corrupted_sems else x.get("semester"),
             "block": main_b or raw_blk,
             "subBlock": sub_b,
             "mandatory": not is_el,
@@ -623,14 +642,19 @@ def compute_program_tuition(
         if c["mandatory"] and c["tchpRule"] != "military_education_package"
         and c not in mandatory_gen_courses and c not in pe_courses
     ]
-    elective_courses = [c for c in courses_out if not c["mandatory"] and c["tchp"] > 0]
+    elective_courses = [
+        c for c in courses_out
+        if not c["mandatory"] and c["tchp"] > 0
+        and c["tchpRule"] != "military_education_package"
+        and not str(c.get("courseId") or "").upper().startswith("PE")
+    ]
 
     # Sum mandatory groups (cap at realistic single-track credits if a catalog accidentally over-lists)
     mand_gen_tc = round(sum(float(c["credits"] or 0) for c in mandatory_gen_courses), 1)
     mand_gen_tchp = round(sum(float(c["tchp"] or 0) for c in mandatory_gen_courses), 2)
     mand_gen_vnd = sum(int(c["estimatedTuitionVnd"] or 0) for c in mandatory_gen_courses)
 
-    pe_count = min(len(pe_courses), 5) if pe_courses else 5
+    pe_count = 5
     pe_tchp = round(pe_count * 1.5, 1)
     pe_unit = gen_ed_unit26 if tier != "standard" else unit26
     pe_vnd = int(round(pe_tchp * pe_unit))
@@ -693,9 +717,18 @@ def compute_program_tuition(
     sem_nums = sorted({c["semester"] for c in courses_out if c.get("semester")})
     if len(sem_nums) >= 4:
         # Check if an elective block dumps >24 TC into a single semester (e.g. Sem 7 having all 5 modules = 32 TC)
-        for s in sem_nums:
-            s_mand = [c for c in courses_out if c.get("semester") == s and c["mandatory"]]
-            s_el = [c for c in courses_out if c.get("semester") == s and not c["mandatory"]]
+        for idx_s, s in enumerate(sem_nums):
+            # Exclude PE* from raw per-semester sums and inject standard 1 PE slot (1.5 TCHP) across Sem 1..5 (= pe_count 5)
+            s_mand = [
+                c for c in courses_out
+                if c.get("semester") == s and c["mandatory"]
+                and not str(c.get("courseId") or "").upper().startswith("PE")
+            ]
+            s_el = [
+                c for c in courses_out
+                if c.get("semester") == s and not c["mandatory"]
+                and not str(c.get("courseId") or "").upper().startswith("PE")
+            ]
             m_tc = sum(float(c["credits"] or 0) for c in s_mand)
             m_tchp = sum(float(c["tchp"] or 0) for c in s_mand)
             m_vnd = sum(int(c["estimatedTuitionVnd"] or 0) for c in s_mand)
@@ -713,9 +746,11 @@ def compute_program_tuition(
             # Cap per-semester elective credits to fit <= 22 TC total per semester when multiple modules are listed together
             max_s_el_tc = max(0.0, 20.0 - m_tc) if (m_tc + el_tc_raw) > 22 else el_tc_raw
             scale_el = (max_s_el_tc / el_tc_raw) if el_tc_raw > 0 else 0.0
+            pe_slot_tchp = 1.5 if idx_s < pe_count else 0.0
+            pe_slot_vnd = int(round(pe_slot_tchp * pe_unit))
             est_tc = round(m_tc + el_tc_raw * scale_el, 1)
-            est_tchp = round(m_tchp + el_tchp_raw * scale_el, 1)
-            est_vnd = int(round(m_vnd + el_vnd_raw * scale_el)) + (int(round(partner_fee_year / 2)) if partner_fee_year > 0 else 0)
+            est_tchp = round(m_tchp + el_tchp_raw * scale_el + pe_slot_tchp, 1)
+            est_vnd = int(round(m_vnd + el_vnd_raw * scale_el)) + pe_slot_vnd + (int(round(partner_fee_year / 2)) if partner_fee_year > 0 else 0)
 
             per_sem_estimates.append({
                 "semester": s,
@@ -833,6 +868,93 @@ def apply_it1_change_log_fixes(items: list[dict[str, Any]]) -> list[dict[str, An
     return items
 
 
+
+LEGACY_PE_CODES = {"PE1010", "PE1020", "PE1030", "PE2010", "PE2020"}
+
+
+def build_standard_pe_catalog(
+    em2_api: dict[str, Any],
+    catalog: dict[str, dict[str, Any]],
+) -> list[dict[str, Any]]:
+    """Build the canonical 42 active HUST Physical Education courses (PE1014 mandatory + 41 electives)."""
+    ordered_codes: list[str] = []
+    seen: set[str] = set()
+
+    # Follow official HUST program-detail API order first (PE1014 -> PE1015 -> PE1024 -> PE2xxx -> PE3xxx)
+    for mod in em2_api.get("courseModules", []):
+        cid = str(mod.get("courseId") or "").strip().upper()
+        if cid.startswith("PE") and cid not in LEGACY_PE_CODES and cid in catalog and cid not in seen:
+            seen.add(cid)
+            ordered_codes.append(cid)
+
+    # Append any remaining active PE* in courses_catalog.json
+    for cid in sorted(catalog.keys()):
+        if cid.startswith("PE") and cid not in LEGACY_PE_CODES and cid not in seen:
+            seen.add(cid)
+            ordered_codes.append(cid)
+
+    pe_entries: list[dict[str, Any]] = []
+    for cid in ordered_codes:
+        is_mand = cid == "PE1014"
+        pe_entries.append({
+            "courseId": cid,
+            "semester": 1 if is_mand else None,
+            "block": "Giáo dục thể chất",
+            "subBlock": "Bắt buộc (1 HP)" if is_mand else "Tự chọn Thể dục (Chọn đủ 5 HP GDTC)",
+            "mandatory": is_mand,
+            "requiredBlockCredits": 5,
+            "fallbackNameVi": "",
+            "fallbackCreditInfo": "",
+            "fallbackCredits": 0.0,
+        })
+    return pe_entries
+
+
+def expand_pe_courses(
+    raw_items: list[dict[str, Any]],
+    standard_pe: list[dict[str, Any]],
+    pcode: str,
+) -> list[dict[str, Any]]:
+    """Replace generic PE-TC/legacy PE placeholders with full HUST PE* catalog (skip TROY-IT)."""
+    if pcode == "TROY-IT":
+        return raw_items
+
+    cleaned: list[dict[str, Any]] = []
+    present_pe_bases: set[str] = set()
+
+    for item in raw_items:
+        cid = str(item.get("courseId") or "").strip().upper()
+        if cid.startswith("PE-TC") or cid in LEGACY_PE_CODES or re.fullmatch(r"PE\s*X{2,4}", cid, re.I):
+            continue
+        if cid.startswith("PE"):
+            base = cid[:-1] if len(cid) >= 7 and cid[-1] in ("E", "Q") else cid
+            present_pe_bases.add(base)
+            present_pe_bases.add(cid)
+            # Ensure consistent block & subBlock label
+            item = dict(item)
+            item["block"] = "Giáo dục thể chất"
+            item["requiredBlockCredits"] = 5
+            if not item.get("subBlock"):
+                item["subBlock"] = "Bắt buộc (1 HP)" if item.get("mandatory", True) else "Tự chọn Thể dục (Chọn đủ 5 HP GDTC)"
+        cleaned.append(item)
+
+    has_non_pe_sem = any(
+        item.get("semester")
+        for item in cleaned
+        if not str(item.get("courseId") or "").upper().startswith("PE")
+    )
+    for pe in standard_pe:
+        cid = pe["courseId"]
+        if cid in present_pe_bases:
+            continue
+        pe_copy = dict(pe)
+        if not has_non_pe_sem:
+            pe_copy["semester"] = None
+        cleaned.append(pe_copy)
+
+    return cleaned
+
+
 def main() -> None:
     CURRICULA_OUT_DIR.mkdir(parents=True, exist_ok=True)
     TUITION_OUT_DIR.mkdir(parents=True, exist_ok=True)
@@ -874,6 +996,7 @@ def main() -> None:
         encoding="utf-8",
     )
 
+    standard_pe_catalog = build_standard_pe_catalog(em2_api, catalog)
     programs_master: list[dict[str, Any]] = []
 
     for pcode, spec in sorted(PROGRAM_SPECS.items()):
@@ -906,18 +1029,22 @@ def main() -> None:
                 cid = str(mod.get("courseId") or "").strip().upper()
                 if cid:
                     sem = mod.get("semester")
+                    is_opt = bool(mod.get("optional"))
+                    # Keep PE electives in unassigned pool (mandatory=False) so Sem 1..5 stay clean & accurate
+                    eff_sem = None if (cid.startswith("PE") and is_opt) else (sem if isinstance(sem, int) and sem > 0 else None)
                     raw_items.append({
                         "courseId": cid,
-                        "semester": sem if isinstance(sem, int) and sem > 0 else None,
-                        "block": "",
-                        "mandatory": True,
+                        "semester": eff_sem,
+                        "block": "Giáo dục thể chất" if cid.startswith("PE") else "",
+                        "mandatory": not is_opt,
                     })
             source_urls.append("https://student.hust.edu.vn/api/v1/students/program-detail")
 
         elif "seee" in spec:
             seee_key = spec["seee"]
             raw_items = parse_seee_items(seee_tables.get(seee_key, []), sch_html, seee_key)
-            completeness = "full_semester_plan"
+            has_sem = sum(1 for x in raw_items if x.get("semester"))
+            completeness = "full_semester_plan" if has_sem >= 20 else "full_course_list"
             source_urls.append(f"https://seee.hust.edu.vn/vi/dao-tao/{seee_key.lower().replace('et1-tn', 'et-tn')}/")
 
         elif "fami" in spec:
@@ -933,6 +1060,31 @@ def main() -> None:
                 raw_items = parse_html_table_with_meta(pg)
                 completeness = "full_semester_plan"
                 source_urls.append(pg["url"])
+
+        elif parser_kind == "docling":
+            raw_items, block_quotas = parse_docling_curriculum(
+                DATA_DIR / spec["pdf"],
+                catalog,
+                max_semesters=max_sem,
+                use_ocr=bool(spec.get("use_ocr", False)),
+                page_range=spec.get("page_range"),
+            )
+            has_sem = sum(1 for x in raw_items if x.get("semester"))
+            completeness = "full_semester_plan" if has_sem >= 20 else "full_course_list"
+            source_urls.append(f"data/{spec['pdf']}")
+
+        elif parser_kind == "docling_codeless":
+            prefs = ("CH", "SSH", "MI", "PE", "MIL", "EM", "ED", "FL") if pcode == "CH-E20" else ("MSE", "MS", "CH", "PH", "MI", "ME", "SSH", "FL")
+            raw_items, block_quotas = parse_docling_curriculum(
+                DATA_DIR / spec["pdf"],
+                catalog,
+                max_semesters=max_sem,
+                preferred_prefixes=prefs,
+                codeless=True,
+                stop_at_engineer=True,
+            )
+            completeness = "full_course_list"
+            source_urls.append(f"data/{spec['pdf']}")
 
         elif parser_kind == "grid":
             raw_items, block_quotas = parse_pdf_semester_grid(DATA_DIR / spec["pdf"], max_semesters=max_sem)
@@ -1078,8 +1230,15 @@ def main() -> None:
             if completeness != "full_course_list":
                 completeness = "blocks_and_core_courses"
 
+        # Expand complete HUST Physical Education PE* catalog (42 active courses; tuition calculation strictly keeps pe_count = 5)
+        raw_items = expand_pe_courses(raw_items, standard_pe_catalog, pcode)
+
         # Infer standard HUST Knowledge Blocks by course code when source had no block headers (e.g., EM2 API, MS-E3 course map)
-        distinct_blocks = {str(x.get("block") or "").strip() for x in raw_items if str(x.get("block") or "").strip()}
+        distinct_blocks = {
+            str(x.get("block") or "").strip()
+            for x in raw_items
+            if str(x.get("block") or "").strip() and not str(x.get("courseId") or "").upper().startswith("PE")
+        }
         single_block_collapse = len(distinct_blocks) <= 1
 
         def infer_block_fallback(cid_val: str | None) -> str:

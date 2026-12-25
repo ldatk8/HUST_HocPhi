@@ -12,6 +12,7 @@ from pathlib import Path
 from typing import Any
 
 import fitz
+import openpyxl
 
 ROOT = Path(r"e:\Web_career\porfolioProject\hust-helper")
 HB_DIR = ROOT / "data" / "hoc-bong-kkht"
@@ -46,11 +47,11 @@ def quantile(sorted_vals: list[float], q: float) -> float:
     return round(sorted_vals[lo] * (1 - frac) + sorted_vals[hi] * frac, 2)
 
 
-def compute_tier_stats(records: list[tuple[float, int]]) -> dict[str, Any]:
-    """Compute anonymized stats from list of (gpa, drl)."""
+def compute_tier_stats(records: list[tuple[float, int, int | None]]) -> dict[str, Any]:
+    """Compute anonymized stats from list of (gpa, drl, optional amountVnd)."""
     gpas = sorted(r[0] for r in records)
     drls = sorted(r[1] for r in records)
-    return {
+    stats: dict[str, Any] = {
         "count": len(records),
         "minGpa": round(gpas[0], 2),
         "p25Gpa": quantile(gpas, 0.25),
@@ -63,6 +64,13 @@ def compute_tier_stats(records: list[tuple[float, int]]) -> dict[str, Any]:
         "avgDrl": round(sum(drls) / len(drls), 1),
         "maxDrl": int(drls[-1]),
     }
+    amounts = sorted(r[2] for r in records if r[2] is not None)
+    if amounts:
+        stats["minAmountVnd"] = int(round(amounts[0]))
+        stats["medianAmountVnd"] = int(round(statistics.median(amounts)))
+        stats["avgAmountVnd"] = int(round(sum(amounts) / len(amounts)))
+        stats["maxAmountVnd"] = int(round(amounts[-1]))
+    return stats
 
 
 def compute_gpa_histogram(gpas: list[float]) -> list[dict[str, Any]]:
@@ -239,6 +247,110 @@ def parse_recipient_lists(lookup: dict[tuple[str, str], dict[str, Any]]) -> list
     return anon_records
 
 
+def parse_2025_2_xlsx(lookup: dict[tuple[str, str], dict[str, Any]]) -> list[dict[str, Any]]:
+    """Parse 2025-2026.2.xlsx (HK II 2025-2026) and immediately discard all PII."""
+    skip_lines = {
+        "TT MSSV Họ và tên Lớp Khóa Ngành học",
+        "Điểm",
+        "RL GPA Mức",
+        "HB",
+        "Học bổng",
+        "DANH SÁCH SINH VIÊN ĐƯỢC HỌC BỔNG HỌC KỲ II NĂM HỌC 2025-2026",
+        "(Danh sách này gồm có 1.888 sinh viên)",
+    }
+
+    # Build longest-first class stem lookup from entries with non-empty schoolRaw
+    class_entries: dict[str, dict[str, Any]] = {}
+    for (school_raw_norm, label_raw_norm), mapping in lookup.items():
+        if school_raw_norm:
+            class_entries[label_raw_norm] = mapping
+    known_stems = sorted(class_entries.keys(), key=len, reverse=True)
+
+    wb = openpyxl.load_workbook(HB_DIR / "2025-2026.2.xlsx", data_only=True)
+    ws = wb[wb.sheetnames[0]]
+    raw_lines = [str(r[0] or "").strip() for r in ws.iter_rows(values_only=True)]
+
+    records: list[list[str]] = []
+    buf: list[str] = []
+    expected_tt = 1
+    start_re = re.compile(r"^(\d{1,4})\s+(20\d{6,7})(?:\s+(.*))?$")
+
+    for line in raw_lines:
+        if not line or line in skip_lines:
+            continue
+        m_start = start_re.match(line)
+        if m_start and int(m_start.group(1)) == expected_tt:
+            if buf:
+                records.append(buf)
+            buf = [line]
+            expected_tt += 1
+        elif buf:
+            buf.append(line)
+    if buf:
+        records.append(buf)
+
+    assert len(records) == 1888, f"Expected 1888 grouped records in 2025.2, got {len(records)}"
+
+    rec_re = re.compile(
+        r"^(\d{1,4})\s+(20\d{6,7})\s+(.+?)\s+(\d{2,3})\s+(\d(?:\.\d{1,2})?)\s+([ABC])\s+([\d,]+)\s*$"
+    )
+    cohort_re = re.compile(r"-K(\d{2})\s+(\d{2})\s+(.+)$")
+
+    anon_records: list[dict[str, Any]] = []
+    tier_counter: Counter[str] = Counter()
+
+    for lines in records:
+        joined = " ".join(lines)
+        joined = re.sub(r"\bl\s+ượng\b", "lượng", joined, flags=re.I)
+        joined = re.sub(r"\btr\s+ường\b", "trường", joined, flags=re.I)
+        m = rec_re.match(joined)
+        assert m is not None, f"Failed to parse 2025.2 record: {lines[0][:20]}"
+        _, _mssv_discard, mid, drl_s, gpa_s, tier, amt_s = m.groups()
+        km = cohort_re.search(mid)
+        assert km is not None, f"Missing cohort anchor in 2025.2 record: {lines[0][:20]}"
+        cohort_cls, cohort_col, _major_raw = km.groups()
+        assert cohort_cls == cohort_col, f"Cohort mismatch cls={cohort_cls} col={cohort_col}"
+
+        before_k = mid[:km.start()].strip()
+        before_k_no_num = re.sub(r"\s+\d{1,2}$", "", before_k).strip()
+        before_norm = norm(before_k_no_num)
+        matched_stem = None
+        for stem in known_stems:
+            if before_norm == stem or before_norm.endswith(" " + stem):
+                matched_stem = stem
+                break
+        assert matched_stem is not None, f"Unmapped class stem in 2025.2: '{before_k_no_num[-40:]}'"
+
+        mapping = class_entries[matched_stem]
+        gpa = float(gpa_s)
+        drl = int(drl_s)
+        amount_vnd = int(amt_s.replace(",", ""))
+        assert 2.0 <= gpa <= 4.0 and 50 <= drl <= 100 and tier in ("A", "B", "C") and amount_vnd > 0
+
+        # Discard MSSV and student name; only append anonymized fields
+        anon_records.append({
+            "term": "2025.2",
+            "cohort": f"K{cohort_col}",
+            "schoolCode": mapping["schoolCode"],
+            "schoolName": mapping["schoolName"],
+            "programCode": mapping["programCode"],
+            "majorGroupCode": mapping["majorGroupCode"],
+            "majorDisplayName": mapping["majorDisplayName"],
+            "programTier": mapping["programTier"],
+            "tier": tier,
+            "gpa": gpa,
+            "drl": drl,
+            "amountVnd": amount_vnd,
+        })
+        tier_counter[tier] += 1
+
+    assert len(anon_records) == 1888, f"Expected 1888 in 2025.2, got {len(anon_records)}"
+    assert dict(tier_counter) == {"A": 1343, "B": 456, "C": 89}, (
+        f"Unexpected 2025.2 tier counts: {dict(tier_counter)}"
+    )
+    return anon_records
+
+
 def aggregate_stats(records: list[dict[str, Any]], group_keys: tuple[str, ...]) -> list[dict[str, Any]]:
     groups: dict[tuple[str, ...], list[dict[str, Any]]] = defaultdict(list)
     for r in records:
@@ -251,7 +363,7 @@ def aggregate_stats(records: list[dict[str, Any]], group_keys: tuple[str, ...]) 
         sample = items[0]
         tiers_dict: dict[str, Any] = {}
         for t in ("A", "B", "C"):
-            t_recs = [(x["gpa"], x["drl"]) for x in items if x["tier"] == t]
+            t_recs = [(x["gpa"], x["drl"], x.get("amountVnd")) for x in items if x["tier"] == t]
             if t_recs:
                 tiers_dict[t] = compute_tier_stats(t_recs)
 
@@ -280,14 +392,23 @@ def main() -> None:
     lookup = load_mapping()
     cutoffs_2020 = parse_2020_cutoffs(lookup)
     anon_records = parse_recipient_lists(lookup)
+    anon_records.extend(parse_2025_2_xlsx(lookup))
 
     by_major_cohort = aggregate_stats(anon_records, ("term", "schoolCode", "programCode", "cohort"))
     by_major_all = aggregate_stats(anon_records, ("term", "schoolCode", "programCode"))
+
+    # Preserve enriched kkhtRules fields from existing overview if present
+    overview_path = OUT_DIR / "kkht_overview.json"
+    existing_rules: dict[str, Any] = {}
+    if overview_path.exists():
+        existing_overview = json.loads(overview_path.read_text(encoding="utf-8"))
+        existing_rules = dict(existing_overview.get("kkhtRules") or {})
 
     # Term summaries
     term_summaries = []
     for term_code, label, kind, src_file in [
         ("2026.1", "2026–2027 Kỳ I (2026.1)", "recipient_stats", "hoc-bong-kkht/2026-2027_HK1_ds-cap-kkht-hoc-ky-20261.pdf"),
+        ("2025.2", "2025–2026 Kỳ II (2025.2)", "recipient_stats", "hoc-bong-kkht/2025-2026.2.xlsx"),
         ("2025.1", "2025–2026 Kỳ I (2025.1)", "recipient_stats", "hoc-bong-kkht/2025-2026_HK1_Danh_sach_cap_HBKKHT_2025_1_Dang_web.pdf"),
         ("2023.2", "2023–2024 Kỳ II (2023.2)", "recipient_stats", "hoc-bong-kkht/2023-2024_HK2_DS_SV_duoc_HB_KKHT_2023_2.pdf"),
     ]:
@@ -321,25 +442,48 @@ def main() -> None:
             "cohorts": sorted({r["cohort"] for r in rows}),
         })
 
+    kkht_rules: dict[str, Any] = {
+        **existing_rules,
+        "tiers": [
+            {"tier": "A", "label": "Xuất sắc", "minGpa": 3.60, "minDrl": 90, "tuitionMultiplier": 1.5},
+            {"tier": "B", "label": "Giỏi", "minGpa": 3.20, "minDrl": 80, "tuitionMultiplier": 1.2},
+            {"tier": "C", "label": "Khá", "minGpa": 2.50, "minDrl": 65, "tuitionMultiplier": 1.0},
+        ],
+        "generalConditions": [
+            "Không có học phần bị điểm F trong học kỳ xét học bổng",
+            "Đạt khối lượng tín chỉ học tập tối thiểu theo quy chế từng học kỳ",
+            "Không bị kỷ luật từ mức khiển trách trở lên trong kỳ xét",
+            "Xét cấp từ cao xuống thấp theo quỹ học bổng phân bổ từng Ngành/Khóa",
+        ],
+        "legalBasis": existing_rules.get(
+            "legalBasis",
+            "Nghị định 66/2020/NĐ-CP và Quy định xét, cấp học bổng Khuyến khích học tập của Đại học Bách khoa Hà Nội",
+        ),
+        "scholarshipFundRatioOfTuition": existing_rules.get("scholarshipFundRatioOfTuition", 0.08),
+        "fundAllocation": existing_rules.get(
+            "fundAllocation",
+            "8% tổng nguồn thu học phí của học kỳ làm căn cứ xét cấp, phân bổ theo từng Trường/Khoa, Ngành/Chương trình và Khóa đào tạo.",
+        ),
+        "selectionOrder": existing_rules.get(
+            "selectionOrder",
+            "Xét theo từng Khóa - Ngành theo thứ tự ưu tiên từ cao xuống thấp (Loại A -> Loại B -> Loại C; xếp hạng theo GPA học kỳ giảm dần, nếu GPA bằng nhau xét tiếp ĐRL cao hơn) cho đến khi hết quỹ học bổng.",
+        ),
+        "baseAmountFormula": existing_rules.get(
+            "baseAmountFormula",
+            "Mức học bổng Loại C (hệ số 1,0) bằng tổng học phí của các học phần có tính điểm GPA trong học kỳ xét học bổng; Loại B = 1,2x; Loại A = 1,5x.",
+        ),
+        "minCreditsNote": existing_rules.get(
+            "minCreditsNote",
+            "Đạt định mức tín chỉ tối thiểu trong học kỳ (thường >= 15 tín chỉ ở kỳ lấy điểm xét học bổng trừ HK1 năm nhất hoặc kỳ cuối tốt nghiệp; >= 8 tín chỉ ở kỳ cấp học bổng) và không học quá thời gian thiết kế chuẩn của CTĐT.",
+        ),
+    }
+
     overview_payload = {
         "generatedAt": datetime.now(timezone.utc).isoformat(),
         "privacyNotice": "Dữ liệu chỉ gồm thống kê ẩn danh theo Trường/Ngành/Khóa/Loại học bổng. Không lưu trữ MSSV hay Họ tên cá nhân.",
-        "kkhtRules": {
-            "tiers": [
-                {"tier": "A", "label": "Xuất sắc", "minGpa": 3.60, "minDrl": 90, "tuitionMultiplier": 1.5},
-                {"tier": "B", "label": "Giỏi", "minGpa": 3.20, "minDrl": 80, "tuitionMultiplier": 1.2},
-                {"tier": "C", "label": "Khá", "minGpa": 2.50, "minDrl": 65, "tuitionMultiplier": 1.0},
-            ],
-            "generalConditions": [
-                "Không có học phần bị điểm F trong học kỳ xét học bổng",
-                "Đạt khối lượng tín chỉ học tập tối thiểu theo quy chế từng học kỳ",
-                "Không bị kỷ luật từ mức khiển trách trở lên trong kỳ xét",
-                "Xét cấp từ cao xuống thấp theo quỹ học bổng phân bổ từng Ngành/Khóa",
-            ],
-        },
+        "kkhtRules": kkht_rules,
         "terms": term_summaries,
         "unavailableTerms": [
-            {"term": "2025.2", "reportedTotal": 1888, "reason": "SharePoint bật chế độ View-only, tắt quyền tải công khai"},
             {"term": "2024.2", "reportedTotal": 1777, "reason": "SharePoint yêu cầu quyền truy cập nội bộ"},
             {"term": "2024.1", "reportedTotal": 1056, "reason": "Link rút gọn không khả dụng công khai"},
             {"term": "2023.1", "reportedTotal": None, "reason": "Không có bài công bố kết quả chính thức trên cổng công khai"},

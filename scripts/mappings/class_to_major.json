@@ -1,5 +1,5 @@
 {
-  "count": 145,
+  "count": 147,
   "mappings": [
     {
       "schoolRaw": "",
@@ -1886,6 +1886,34 @@
       "programCode": "EE-E8",
       "majorGroupCode": "EE2",
       "majorDisplayName": "Kỹ thuật Điều khiển – Tự động hóa (ELITECH)",
+      "programTier": "elitech",
+      "isActiveAdmissionProgram": true,
+      "isLegacyMajorName": false,
+      "sampleRecordCount": 6
+    },
+    {
+      "schoolRaw": "Trường Điện - Điện tử",
+      "labelRaw": "CTTT Điều khiển và Tự động hóa",
+      "normKey": "trường điện - điện tử||cttt điều khiển và tự động hóa",
+      "schoolCode": "seee",
+      "schoolName": "Trường Điện – Điện tử",
+      "programCode": "EE-E8",
+      "majorGroupCode": "EE2",
+      "majorDisplayName": "Kỹ thuật Điều khiển – Tự động hóa (ELITECH)",
+      "programTier": "elitech",
+      "isActiveAdmissionProgram": true,
+      "isLegacyMajorName": false,
+      "sampleRecordCount": 2
+    },
+    {
+      "schoolRaw": "Trường Điện - Điện tử",
+      "labelRaw": "CTTT KT ĐTVT",
+      "normKey": "trường điện - điện tử||cttt kt đtvt",
+      "schoolCode": "seee",
+      "schoolName": "Trường Điện – Điện tử",
+      "programCode": "ET-E4",
+      "majorGroupCode": "ET1",
+      "majorDisplayName": "Kỹ thuật Điện tử – Viễn thông (ELITECH)",
       "programTier": "elitech",
       "isActiveAdmissionProgram": true,
       "isLegacyMajorName": false,

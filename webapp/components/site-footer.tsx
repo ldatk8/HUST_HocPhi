@@ -38,8 +38,11 @@ export function SiteFooter() {
           <Link href="/" className="hover:text-[#c8102e]">
             Danh mục 77 ngành
           </Link>
-          <Link href="/hoc-phi" className="hover:text-[#c8102e]">
-            Bảng giá & Quy đổi TCHP
+          <Link href="/hoc-bong" className="hover:text-[#c8102e]">
+            Điểm chuẩn Học bổng KKHT
+          </Link>
+          <Link href="/about" className="hover:text-[#c8102e]">
+            Giới thiệu &amp; Đóng góp
           </Link>
         </div>
       </div>

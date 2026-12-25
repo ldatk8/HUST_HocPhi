@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cacheLife } from "next/cache";
-import { ArrowLeft, Calculator, KanbanSquare } from "lucide-react";
+import { ArrowLeft, Calculator, CalendarClock, KanbanSquare } from "lucide-react";
 import { RoadmapPlanner } from "@/components/roadmap-planner";
 import { buildRoadmapData } from "@/lib/calculators/roadmap";
 import {
@@ -142,13 +142,22 @@ async function RoadmapContent({ code }: { code: string }) {
           </div>
         </div>
 
-        <Link
-          href={`/nganh/${curriculum.programCode}`}
-          className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-xs transition-colors hover:border-[#c8102e] hover:bg-rose-50 hover:text-[#c8102e]"
-        >
-          <Calculator className="h-4 w-4" />
-          <span>Bảng học phần &amp; Tính học phí</span>
-        </Link>
+        <div className="flex flex-wrap items-center gap-2 lg:shrink-0">
+          <Link
+            href={`/thoi-khoa-bieu?program=${curriculum.programCode}`}
+            className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl bg-[#c8102e] px-3.5 py-2 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-[#9e0b22]"
+          >
+            <CalendarClock className="h-4 w-4" />
+            <span>Xếp TKB từ lộ trình này</span>
+          </Link>
+          <Link
+            href={`/nganh/${curriculum.programCode}`}
+            className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-xs transition-colors hover:border-[#c8102e] hover:bg-rose-50 hover:text-[#c8102e]"
+          >
+            <Calculator className="h-4 w-4" />
+            <span>Bảng học phần &amp; Tính học phí</span>
+          </Link>
+        </div>
       </div>
 
       {/* Interactive Roadmap Board */}

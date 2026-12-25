@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-13T15:40:07.082525+00:00",
+  "generatedAt": "2026-12-25T00:46:02.769649+00:00",
   "privacyNotice": "Dữ liệu chỉ gồm thống kê ẩn danh theo Trường/Ngành/Khóa/Loại học bổng. Không lưu trữ MSSV hay Họ tên cá nhân.",
   "kkhtRules": {
     "tiers": [
@@ -67,6 +67,37 @@
         "smse": 151,
         "sofl": 53,
         "soict": 167
+      }
+    },
+    {
+      "term": "2025.2",
+      "label": "2025–2026 Kỳ II (2025.2)",
+      "dataKind": "recipient_stats",
+      "sourceFile": "hoc-bong-kkht/2025-2026.2.xlsx",
+      "totalAwards": 1888,
+      "tierCounts": {
+        "A": 1343,
+        "B": 456,
+        "C": 89
+      },
+      "cohorts": [
+        "K66",
+        "K67",
+        "K68",
+        "K69",
+        "K70"
+      ],
+      "bySchoolCounts": {
+        "fami": 49,
+        "fed": 25,
+        "scls": 329,
+        "seee": 398,
+        "sem": 132,
+        "sep": 56,
+        "sme": 431,
+        "smse": 153,
+        "sofl": 64,
+        "soict": 251
       }
     },
     {
@@ -169,11 +200,6 @@
     }
   ],
   "unavailableTerms": [
-    {
-      "term": "2025.2",
-      "reportedTotal": 1888,
-      "reason": "SharePoint bật chế độ View-only, tắt quyền tải công khai"
-    },
     {
       "term": "2024.2",
       "reportedTotal": 1777,

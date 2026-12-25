@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { cacheLife } from "next/cache";
-import { ArrowRight, BookOpen, Calculator, GitCompareArrows, Layers, ShieldCheck } from "lucide-react";
+import { Award, BookOpen, GitCompareArrows, Layers, ShieldCheck } from "lucide-react";
 import { ProgramExplorer } from "@/components/program-explorer";
 import { getProgramsMaster } from "@/lib/data/hust-data";
 
@@ -40,18 +40,17 @@ export default async function HomePage() {
           <div className="flex flex-wrap gap-3">
             <Link
               href="/so-sanh"
-              className="inline-flex items-center gap-2 rounded-xl border border-white/30 bg-white/15 px-4 py-2.5 text-sm font-bold text-white backdrop-blur-xs transition-colors hover:bg-white/25"
+              className="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-bold text-[#9e0b22] shadow-sm transition-transform hover:-translate-y-0.5"
             >
               <GitCompareArrows className="h-4 w-4" />
               <span>So sánh 2 / 3 ngành</span>
             </Link>
             <Link
-              href="/hoc-phi"
-              className="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-bold text-[#9e0b22] shadow-sm transition-transform hover:-translate-y-0.5"
+              href="/hoc-bong"
+              className="inline-flex items-center gap-2 rounded-xl border border-white/30 bg-white/15 px-4 py-2.5 text-sm font-bold text-white backdrop-blur-xs transition-colors hover:bg-white/25"
             >
-              <Calculator className="h-4 w-4" />
-              <span>Bảng giá & Quy đổi TCHP</span>
-              <ArrowRight className="h-4 w-4" />
+              <Award className="h-4 w-4" />
+              <span>Biểu đồ Học bổng KKHT</span>
             </Link>
           </div>
         </div>

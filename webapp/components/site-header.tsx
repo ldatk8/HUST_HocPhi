@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BookOpen, Calculator, GitCompareArrows, GraduationCap, Sparkles } from "lucide-react";
+import { Award, BookOpen, CalendarClock, GitCompareArrows, GraduationCap, Info } from "lucide-react";
 
 const NAV_ITEMS = [
   {
@@ -14,11 +14,11 @@ const NAV_ITEMS = [
       pathname === "/" || pathname.startsWith("/nganh"),
   },
   {
-    href: "/hoc-phi",
-    label: "Bảng giá & Quy đổi TCHP",
-    shortLabel: "Học phí",
-    icon: Calculator,
-    match: (pathname: string) => pathname.startsWith("/hoc-phi"),
+    href: "/thoi-khoa-bieu",
+    label: "Xếp TKB",
+    shortLabel: "TKB",
+    icon: CalendarClock,
+    match: (pathname: string) => pathname.startsWith("/thoi-khoa-bieu"),
   },
   {
     href: "/so-sanh",
@@ -26,6 +26,20 @@ const NAV_ITEMS = [
     shortLabel: "So sánh",
     icon: GitCompareArrows,
     match: (pathname: string) => pathname.startsWith("/so-sanh"),
+  },
+  {
+    href: "/hoc-bong",
+    label: "Học bổng KKHT",
+    shortLabel: "Học bổng",
+    icon: Award,
+    match: (pathname: string) => pathname.startsWith("/hoc-bong"),
+  },
+  {
+    href: "/about",
+    label: "Giới thiệu",
+    shortLabel: "About",
+    icon: Info,
+    match: (pathname: string) => pathname.startsWith("/about"),
   },
 ];
 
@@ -76,17 +90,6 @@ export function SiteHeader() {
               </Link>
             );
           })}
-
-          <span
-            title="Sẽ hoàn thiện ở bước tiếp theo sau khi duyệt phần CTĐT & Học phí"
-            className="hidden items-center gap-1.5 rounded-lg border border-dashed border-slate-300 bg-slate-50 px-3 py-2 text-xs font-medium text-slate-500 md:inline-flex"
-          >
-            <Sparkles className="h-3.5 w-3.5 text-amber-500" />
-            <span>Học bổng KKHT & STEM</span>
-            <span className="rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold text-amber-800">
-              Bước 2
-            </span>
-          </span>
         </nav>
       </div>
     </header>

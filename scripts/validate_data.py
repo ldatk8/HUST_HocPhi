@@ -65,6 +65,18 @@ def main() -> int:
         errors.append(f"2023.2 expected 1636, got {terms_map['2023.2']['totalAwards']}")
     if terms_map["2025.1"]["totalAwards"] != 1309:
         errors.append(f"2025.1 expected 1309, got {terms_map['2025.1']['totalAwards']}")
+    t252 = terms_map.get("2025.2")
+    if not t252 or t252.get("totalAwards") != 1888 or t252.get("tierCounts") != {"A": 1343, "B": 456, "C": 89}:
+        errors.append(f"2025.2 mismatch: {t252}")
+    unavailable_terms = [u["term"] for u in ov.get("unavailableTerms", [])]
+    if "2025.2" in unavailable_terms:
+        errors.append("2025.2 should not be listed in unavailableTerms")
+    if stats.get("totalRecordsAggregated") != 6365:
+        errors.append(f"totalRecordsAggregated expected 6365, got {stats.get('totalRecordsAggregated')}")
+    kkht_rules = ov.get("kkhtRules") or {}
+    for req_field in ("legalBasis", "scholarshipFundRatioOfTuition", "fundAllocation", "selectionOrder", "baseAmountFormula", "minCreditsNote"):
+        if not kkht_rules.get(req_field):
+            errors.append(f"Missing enriched kkhtRules.{req_field} in kkht_overview.json")
     t26 = terms_map["2026.1"]
     if t26["totalAwards"] != 1532 or t26["tierCounts"] != {"A": 1189, "B": 276, "C": 67}:
         errors.append(f"2026.1 mismatch: {t26}")
@@ -79,6 +91,12 @@ def main() -> int:
                 val = ts[dfield]
                 if not (50 <= val <= 100):
                     errors.append(f"DRL out of range {val} in {grp['term']} {grp['programCode']} {tier_key}.{dfield}")
+            amt_fields = ("minAmountVnd", "medianAmountVnd", "avgAmountVnd", "maxAmountVnd")
+            if any(af in ts for af in amt_fields):
+                if not all(af in ts and isinstance(ts[af], (int, float)) and ts[af] > 0 for af in amt_fields):
+                    errors.append(f"Incomplete/invalid amountVnd stats in {grp['term']} {grp['programCode']} {tier_key}: {ts}")
+                elif not (ts["minAmountVnd"] <= ts["medianAmountVnd"] <= ts["maxAmountVnd"]):
+                    errors.append(f"Unordered amountVnd stats in {grp['term']} {grp['programCode']} {tier_key}: {ts}")
 
     # 3. STEM scholarship integrity
     print("[3/4] Validating STEM scholarship & master programs coverage...")
@@ -159,6 +177,56 @@ def main() -> int:
             if len(kblocks) < 6:
                 errors.append(f"IT1 expected >= 6 knowledgeBlocks, got {len(kblocks)}")
 
+    # 5. Timetable dataset integrity
+    print("[5/5] Validating normalized timetable dataset...")
+    tt_path = NORM_DIR / "timetable" / "timetable_20262.json"
+    tt_index_path = NORM_DIR / "timetable" / "timetable_index.json"
+    if not tt_path.exists():
+        errors.append(f"Missing timetable dataset: {tt_path}")
+    elif not tt_index_path.exists():
+        errors.append(f"Missing timetable index: {tt_index_path}")
+    else:
+        tt = json.loads(tt_path.read_text(encoding="utf-8"))
+        tt_meta = tt.get("meta") or {}
+        tt_classes = tt.get("classes") or []
+        if tt_meta.get("totalClasses") != 9716 or len(tt_classes) != 9716:
+            errors.append(
+                f"Timetable expected 9716 classes, got meta={tt_meta.get('totalClasses')} actual={len(tt_classes)}"
+            )
+        if tt_meta.get("totalCourses") != 1966:
+            errors.append(
+                f"Timetable expected 1966 courses, got {tt_meta.get('totalCourses')}"
+            )
+        bad_sessions = 0
+        for cls in tt_classes:
+            for s in cls.get("sessions") or []:
+                d = s.get("dayOfWeek")
+                sm = s.get("startMinutes")
+                em = s.get("endMinutes")
+                ws = s.get("weeks") or []
+                if (
+                    not isinstance(d, int)
+                    or not (2 <= d <= 8)
+                    or not isinstance(sm, int)
+                    or not isinstance(em, int)
+                    or not (0 <= sm < em <= 1440)
+                    or not ws
+                    or any(not isinstance(w, int) or w <= 0 for w in ws)
+                ):
+                    bad_sessions += 1
+                    if bad_sessions <= 5:
+                        errors.append(
+                            f"Invalid session in class {cls.get('classId')}: {s}"
+                        )
+        if bad_sessions > 5:
+            errors.append(f"Total invalid timetable sessions: {bad_sessions}")
+
+        tt_idx = json.loads(tt_index_path.read_text(encoding="utf-8"))
+        if len(tt_idx.get("courses") or []) != 1966:
+            errors.append(
+                f"Timetable index expected 1966 courses, got {len(tt_idx.get('courses') or [])}"
+            )
+
     print("\n=== VALIDATION SUMMARY ===")
     print(f"Total normalized JSON files : {len(norm_files)}")
     print(f"Total master programs       : {master['totalPrograms']} (ts.hust.edu.vn codes: {len(ts_codes)}/68)")
@@ -167,6 +235,8 @@ def main() -> int:
     print(f"Curricula completeness      : {completeness_counts}")
     print(f"STEM eligible programs      : {stem['totalEligiblePrograms']}")
     print(f"KKHT recipient stats total  : {stats['totalRecordsAggregated']} (plus 2020 cutoffs: {len(cut20['terms']['2020.1']) + len(cut20['terms']['2020.2'])})")
+    if tt_path.exists():
+        print(f"Timetable 2026.2            : {tt_meta.get('totalClasses')} classes / {tt_meta.get('totalCourses')} courses")
 
     if errors:
         print(f"\nVALIDATION FAILED with {len(errors)} error(s):")

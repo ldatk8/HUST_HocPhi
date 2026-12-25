@@ -8,6 +8,7 @@ import {
   Award,
   BookOpen,
   Building2,
+  CalendarClock,
   ChevronDown,
   Clock,
   ExternalLink,
@@ -17,9 +18,11 @@ import {
   Wallet,
 } from "lucide-react";
 import { CurriculumTuitionViewer } from "@/components/curriculum-tuition-viewer";
+import { ProgramKkhtSection } from "@/components/program-kkht-section";
 import { TuitionFormulaTooltip } from "@/components/tuition-formula-tooltip";
 import {
   getProgramCurriculum,
+  getProgramKkhtBundle,
   getProgramsMaster,
   getProgramSummaryByCode,
 } from "@/lib/data/hust-data";
@@ -94,9 +97,10 @@ async function MajorDetailContent({ code }: { code: string }) {
   "use cache";
   cacheLife("max");
 
-  const [summary, curriculum] = await Promise.all([
+  const [summary, curriculum, kkhtBundle] = await Promise.all([
     getProgramSummaryByCode(code),
     getProgramCurriculum(code),
+    getProgramKkhtBundle(code),
   ]);
 
   if (!summary || !curriculum) {
@@ -198,6 +202,13 @@ async function MajorDetailContent({ code }: { code: string }) {
             >
               <KanbanSquare className="h-3.5 w-3.5" />
               <span>Sắp xếp lộ trình cá nhân</span>
+            </Link>
+            <Link
+              href={`/thoi-khoa-bieu?program=${curriculum.programCode}`}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-900 bg-slate-900 px-3 py-2 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-slate-800"
+            >
+              <CalendarClock className="h-3.5 w-3.5" />
+              <span>Xếp TKB kỳ này</span>
             </Link>
             <Link
               href={`/so-sanh?codes=${curriculum.programCode}`}
@@ -338,9 +349,17 @@ async function MajorDetailContent({ code }: { code: string }) {
                   Xét Học bổng KKHT HUST
                 </p>
                 <p className="mt-1 text-xs text-slate-600">
-                  {summary.hasKkhtHistory
-                    ? "Có dữ liệu điểm chuẩn KKHT nhiều kỳ (xem ở Bước 2)"
-                    : "Theo quỹ 8% học phí của Đại học Bách khoa Hà Nội"}
+                  {kkhtBundle ? (
+                    <a
+                      href="#hoc-bong-kkht"
+                      className="font-semibold text-[#c8102e] hover:underline"
+                    >
+                      Có dữ liệu KKHT {kkhtBundle.program.terms.length} kỳ — Xem
+                      biểu đồ ↓
+                    </a>
+                  ) : (
+                    "Theo quỹ 8% học phí của Đại học Bách khoa Hà Nội"
+                  )}
                 </p>
               </>
             )}
@@ -377,6 +396,9 @@ async function MajorDetailContent({ code }: { code: string }) {
 
       {/* Interactive Curriculum & Tuition Calculator */}
       <CurriculumTuitionViewer curriculum={curriculum} />
+
+      {/* Embedded KKHT Scholarship History Chart */}
+      {kkhtBundle && <ProgramKkhtSection bundle={kkhtBundle} />}
     </div>
   );
 }
